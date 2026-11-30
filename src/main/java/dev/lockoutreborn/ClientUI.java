@@ -7,6 +7,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.world.item.Item;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -28,26 +30,148 @@ public final class ClientUI {
     private static int color(int i){return i<0?0xff888888:COLORS[i%COLORS.length];}
     private static ItemStack icon(Goal goal){return ICONS.computeIfAbsent(goal.icon(),s->{var item=BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(s));return new ItemStack(item==Items.AIR?Items.PAPER:item);});}
     private static int alpha(int c,int a){return (c&0xffffff)|(a<<24);}
+    private static final int HUD_TILE=26, HUD_PITCH=27;
+    private static Item marker(String kind){
+        return switch(kind){
+            case "hold"->Items.CHEST;
+            case "craft"->Items.CRAFTING_TABLE;
+            case "kill"->Items.IRON_SWORD;
+            case "mine"->Items.IRON_PICKAXE;
+            case "advancement"->Items.NETHER_STAR;
+            case "biome"->Items.COMPASS;
+            case "dimension"->Items.ENDER_EYE;
+            case "custom"->Items.CLOCK;
+            case "state"->Items.GOLDEN_APPLE;
+            default->Items.PAPER;
+        };
+    }
+    private static String category(String kind){
+        return switch(kind){
+            case "hold"->"Obtain / collect";
+            case "craft"->"Craft";
+            case "kill"->"Kill";
+            case "mine"->"Mine / break";
+            case "advancement"->"Advancement";
+            case "biome"->"Visit biome";
+            case "dimension"->"Visit dimension";
+            case "custom"->"Activity";
+            case "state"->"Player condition";
+            default->"Objective";
+        };
+    }
+    private static final Map<String,ItemStack> MARKERS=new HashMap<>();
+    private static void smallItem(GuiGraphics g,ItemStack item,int x,int y,int size){
+        g.pose().pushPose();
+        g.pose().translate(x,y,0);
+        g.pose().scale(size/16f,size/16f,1);
+        g.renderItem(item,0,0);
+        g.pose().popPose();
+    }
+    private static void typeBadge(GuiGraphics g,Goal goal,int x,int y,int size){
+        g.pose().pushPose();g.pose().translate(0,0,180);
+        g.fill(x-1,y-1,x+size+1,y+size+1,0xff15191f);
+        g.renderOutline(x-1,y-1,size+2,size+2,0xffa7adb5);
+        smallItem(g,MARKERS.computeIfAbsent(goal.kind(),k->new ItemStack(marker(k))),x,y,size);
+        g.pose().popPose();
+    }
     private static void cell(GuiGraphics g,BoardPacket.View v,int i,int x,int y,int size,boolean hud){
-        int owner=v.owners()[i]; int c=color(owner);
+        int owner=v.owners()[i]; int c=color(owner);Goal goal=v.goals().get(i);
         g.fill(x,y,x+size,y+size,owner<0?(hud?0x70202429:0xff252a31):alpha(c,hud?115:155));
         g.renderOutline(x,y,size,size,alpha(c,owner<0?100:255));
-        g.renderItem(icon(v.goals().get(i)),x+(size-16)/2,y+(size-16)/2);
-        if(owner>=0){g.fill(x+1,y+size-3,x+size-1,y+size-1,c);g.drawString(Minecraft.getInstance().font,Integer.toString(owner+1),x+2,y+1,0xffffffff,true);}
+        int main=Math.min(16,size-5),badge=Math.max(7,Math.min(11,size/2-1));
+        smallItem(g,icon(goal),x+Math.max(1,(size-main)/2-2),y+Math.max(1,(size-main)/2-2),main);
+        if(owner>=0){
+            g.fill(x+1,y+size-3,x+size-1,y+size-1,c);
+            g.pose().pushPose();g.pose().translate(0,0,175);
+            g.drawString(Minecraft.getInstance().font,Integer.toString(owner+1),x+size-7,y+1,0xffffffff,true);
+            g.pose().popPose();
+        }
+        typeBadge(g,goal,x+size-badge-2,y+size-badge-2,badge);
+    }
+    private record HudLayout(int x,int y,float scale){
+        int hover(BoardPacket.View v,double mx,double my){
+            double lx=(mx-x)/scale,ly=(my-y)/scale-12;
+            if(lx<0||ly<0||lx>=v.size()*HUD_PITCH||ly>=v.size()*HUD_PITCH)return -1;
+            int col=(int)(lx/HUD_PITCH),row=(int)(ly/HUD_PITCH);
+            if(lx-col*HUD_PITCH>=HUD_TILE||ly-row*HUD_PITCH>=HUD_TILE)return -1;
+            return row*v.size()+col;
+        }
+    }
+    private static HudLayout fit(BoardPacket.View v,int x,int y,int availableWidth,int availableHeight,float cap){
+        int logicalWidth=Math.max(116,v.size()*HUD_PITCH);
+        int logicalHeight=14+v.size()*HUD_PITCH+(v.solo()?12:((v.names().size()+1)/2)*10)+4;
+        float scale=Math.min(cap,Math.min(availableWidth/(float)logicalWidth,availableHeight/(float)logicalHeight));
+        return scale>0?new HudLayout(x,y,scale):null;
+    }
+    private static HudLayout inventoryLayout(InventoryScreen screen,BoardPacket.View v,int width,int height){
+        int left=screen.getGuiLeft(),right=left+screen.getXSize();
+        int leftRoom=left-10,rightRoom=width-right-10;
+        if(screen.getRecipeBookComponent().isVisible())leftRoom=0;
+        // Prefer the familiar left HUD position. Move to the right if the recipe book occupies it.
+        if(leftRoom>=Math.min(100,rightRoom)||leftRoom>=rightRoom)
+            return fit(v,5,30,leftRoom,height-35,1f);
+        return fit(v,right+5,30,rightRoom,height-35,1f);
+    }
+    private static HudLayout pauseLayout(BoardPacket.View v,int width,int height){
+        return fit(v,5,5,Math.max(0,(width-210)/2-10),height-10,1f);
+    }
+    private static void drawHud(GuiGraphics g,BoardPacket.View v,HudLayout layout,boolean hud){
+        if(layout==null)return;
+        Minecraft mc=Minecraft.getInstance();
+        g.pose().pushPose();g.pose().translate(layout.x(),layout.y(),0);g.pose().scale(layout.scale(),layout.scale(),1);
+        int y=0;
+        String title=v.solo()?(v.active()?"SOLO  ":"DONE  ")+time(v.seconds()):v.active()?"LOCKOUT  "+time(v.seconds()):v.winner()==-2?"LOCKOUT  DRAW":"LOCKOUT  FINISHED";
+        g.drawString(mc.font,title,0,y,0xffdddddd,true);y+=12;
+        for(int i=0;i<v.goals().size();i++)cell(g,v,i,(i%v.size())*HUD_PITCH,y+(i/v.size())*HUD_PITCH,HUD_TILE,hud);
+        y+=v.size()*HUD_PITCH+2;
+        if(v.solo())g.drawString(mc.font,v.scores()[0]+" / "+Rules.majority(v.goals().size())+" objectives",0,y,color(0),true);
+        else for(int i=0;i<v.names().size();i+=2){int row=i/2;String a=(i+1)+": "+v.scores()[i]+(v.you()==i?"*":"");g.drawString(mc.font,a,0,y+row*10,color(i),true);if(i+1<v.names().size())g.drawString(mc.font,(i+2)+": "+v.scores()[i+1]+(v.you()==i+1?"*":""),48,y+row*10,color(i+1),true);}
+        g.pose().popPose();
+    }
+    private static void goalTooltip(GuiGraphics g,BoardPacket.View v,int idx,int mx,int my){
+        Goal goal=v.goals().get(idx);int owner=v.owners()[idx];
+        var font=Minecraft.getInstance().font;
+        List<Component> lines=new ArrayList<>();
+        lines.add(Component.literal(goal.title()).withStyle(net.minecraft.ChatFormatting.WHITE));
+        lines.add(Component.literal(category(goal.kind())+" | "+List.of("Easy","Medium","Hard").get(goal.difficulty())).withStyle(net.minecraft.ChatFormatting.GRAY));
+        // Wrap without requiring a separate screen, including at large GUI scales.
+        String rest=goal.description();int max=Math.max(60,Math.min(220,g.guiWidth()-36));
+        while(!rest.isEmpty()){
+            String line=font.plainSubstrByWidth(rest,max);
+            if(line.isEmpty())break;
+            if(line.length()<rest.length()){int space=line.lastIndexOf(' ');if(space>0)line=line.substring(0,space);}
+            lines.add(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY));
+            rest=rest.substring(line.length()).stripLeading();
+        }
+        lines.add(Component.literal(owner<0?"Unclaimed":"Claimed by "+v.names().get(owner)).withStyle(owner<0?net.minecraft.ChatFormatting.GRAY:owner==v.you()?net.minecraft.ChatFormatting.GREEN:net.minecraft.ChatFormatting.RED));
+        g.renderTooltip(font,lines,Optional.empty(),mx,my);
     }
     @SubscribeEvent public static void hud(RenderGuiEvent.Post event){
         Minecraft mc=Minecraft.getInstance();var v=BoardPacket.clientView;
         if(v==null||mc.player==null||mc.screen!=null||mc.options.hideGui)return;
-        GuiGraphics g=event.getGuiGraphics(); int s=20, pitch=21, x=5,y=5;
-        float scale=Math.min(0.85f,Math.min((g.guiWidth()*0.37f)/(v.size()*pitch+10),(g.guiHeight()*0.57f)/(v.size()*pitch+50)));
-        g.pose().pushPose();g.pose().scale(scale,scale,1);
-        String title=v.solo()?(v.active()?"SOLO  ":"DONE  ")+time(v.seconds()):v.active()?"LOCKOUT  "+time(v.seconds()):v.winner()==-2?"LOCKOUT  DRAW":"LOCKOUT  FINISHED";
-        g.drawString(mc.font,title,x,y,0xffdddddd,true);y+=12;
-        for(int i=0;i<v.goals().size();i++)cell(g,v,i,x+(i%v.size())*pitch,y+(i/v.size())*pitch,s,true);
-        y+=v.size()*pitch+2;
-        if(v.solo())g.drawString(mc.font,v.scores()[0]+" / "+Rules.majority(v.goals().size())+" objectives",x,y,color(0),true);
-        else for(int i=0;i<v.names().size();i+=2){int row=i/2;String a=(i+1)+": "+v.scores()[i]+(v.you()==i?"*":"");g.drawString(mc.font,a,x,y+row*10,color(i),true);if(i+1<v.names().size())g.drawString(mc.font,(i+2)+": "+v.scores()[i+1]+(v.you()==i+1?"*":""),x+48,y+row*10,color(i+1),true);}
-        g.pose().popPose();
+        GuiGraphics g=event.getGuiGraphics();
+        drawHud(g,v,fit(v,5,5,(int)(g.guiWidth()*0.37f),(int)(g.guiHeight()*0.57f),0.85f),true);
+    }
+    @SubscribeEvent public static void menuHud(ScreenEvent.Render.Post event){
+        var v=BoardPacket.clientView;var mc=Minecraft.getInstance();
+        if(v==null||mc.player==null||mc.options.hideGui)return;
+        GuiGraphics g=event.getGuiGraphics();
+        HudLayout layout;
+        if(event.getScreen() instanceof InventoryScreen inventory)layout=inventoryLayout(inventory,v,g.guiWidth(),g.guiHeight());
+        else if(event.getScreen() instanceof PauseScreen)layout=pauseLayout(v,g.guiWidth(),g.guiHeight());
+        else return;
+        if(layout==null)return;
+        drawHud(g,v,layout,false);
+        int hovered=layout.hover(v,event.getMouseX(),event.getMouseY());
+        if(hovered>=0&&hovered<v.goals().size())goalTooltip(g,v,hovered,event.getMouseX(),event.getMouseY());
+    }
+    @SubscribeEvent public static void inventoryBoardClick(ScreenEvent.MouseButtonPressed.Pre e){
+        var v=BoardPacket.clientView;var mc=Minecraft.getInstance();
+        if(v==null||mc.options.hideGui||!(e.getScreen() instanceof InventoryScreen inventory))return;
+        var window=mc.getWindow();
+        HudLayout l=inventoryLayout(inventory,v,window.getGuiScaledWidth(),window.getGuiScaledHeight());
+        // A board tile is read-only; never let a click on it drop a carried inventory stack.
+        if(l!=null&&l.hover(v,e.getMouseX(),e.getMouseY())>=0)e.setCanceled(true);
     }
     private static String time(int s){return String.format(Locale.ROOT,"%02d:%02d",s/60,s%60);}
     @SubscribeEvent public static void inventory(ScreenEvent.Init.Post e){
@@ -55,7 +179,7 @@ public final class ClientUI {
             e.addListener(Button.builder(Component.literal("Lockout"),b->Minecraft.getInstance().setScreen(new SetupScreen(parent))).bounds(5,5,82,20).build());
         }
     }
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){BoardPacket.clientView=null;PresetPacket.clientView=null;PresetPacket.pendingCopy=null;MatchFeedbackPacket.latest=null;ICONS.clear();}
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){BoardPacket.clientView=null;PresetPacket.clientView=null;PresetPacket.pendingCopy=null;MatchFeedbackPacket.latest=null;ICONS.clear();MARKERS.clear();}
     @SubscribeEvent public static void clientTick(ClientTickEvent.Post e){
         String copy=PresetPacket.pendingCopy;if(copy!=null){PresetPacket.pendingCopy=null;Minecraft.getInstance().keyboardHandler.setClipboard(copy);}
     }
@@ -165,7 +289,7 @@ public final class ClientUI {
                 
             }else g.drawString(font,"Hover or click a square to inspect its objective.",6,detail,0xffcccccc,true);
             super.render(g,mx,my,partial);
-            if(hover>=0){Goal goal=v.goals().get(hover);int owner=v.owners()[hover];g.renderTooltip(font,List.of(Component.literal(goal.title()),Component.literal(owner<0?"Unclaimed":"Claimed by "+v.names().get(owner))),Optional.empty(),mx,my);}
+            if(hover>=0)goalTooltip(g,v,hover,mx,my);
         }
     }
     private static final class ObjectiveScreen extends FlatScreen {
@@ -234,6 +358,7 @@ public final class ClientUI {
                 Goal goal=filtered.get(offset+row);int y=listTop()+row*23;boolean off=exclusions.contains(goal.id());
                 g.fill(6,y,width-6,y+22,goal.id().equals(selected)?0xff384655:row%2==0?0xff242b34:0xff20262e);
                 g.renderItem(icon(goal),9,y+3);
+                typeBadge(g,goal,18,y+12,7);
                 g.drawString(font,font.plainSubstrByWidth(goal.title(),Math.max(10,width-108)),29,y+2,off?0xff9b9b9b:0xffffffff,false);
                 String meta=KIND_LABELS[Arrays.asList(KINDS).indexOf(goal.kind())]+" / "+DIFFICULTIES[goal.difficulty()+1];
                 g.drawString(font,font.plainSubstrByWidth(meta,Math.max(10,width-108)),29,y+12,0xffaab7c7,false);

@@ -1,3 +1,7 @@
+# Lockout Reborn v0.2.2
+
+Every board tile shows a small category item in its lower-right corner: chest (obtain), crafting table (craft), sword (kill), pickaxe (mine), nether star (advancement), compass (biome), eye of ender (dimension), clock (activity), golden apple (condition). Open the normal inventory or pause menu and hover a tile to read its exact objective, difficulty and owner. The inventory board adapts to the available side space and does not intercept inventory slots. The full board and objective browser remain available. No match rules or objective catalog changes.
+
 # Lockout Reborn v0.2.1
 
 Open your inventory and click **Lockout** to configure and start matches. Choose Solo, Free-for-all or Teams, board size 3/5/7/9, and Easy, Quick, Normal or Long. Easy uses only easy objectives. Creative is permitted for solo testing; multiplayer excludes creative and spectators. The host/operator controls matches. Current board opens the detailed board. All objectives opens the searchable exclusions browser. Commands remain available. If start fails, the menu/chat shows the cause and server log records the exception.
