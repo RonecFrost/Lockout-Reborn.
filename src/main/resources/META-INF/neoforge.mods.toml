@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="lockoutreborn"
+version="0.2.0"
+displayName="Lockout Reborn"
+description='''A solo time trial and multiplayer objective race with randomized boards and a live HUD.'''
+[[dependencies.lockoutreborn]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.200,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.lockoutreborn]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"

@@ -1,0 +1,487 @@
+# kind	target	amount	difficulty (0-2)	icon	title	description
+hold	coal	1	0	coal	Obtain Coal	Have at least one coal in your inventory.
+hold	charcoal	1	0	charcoal	Obtain Charcoal	Have at least one charcoal in your inventory.
+hold	copper_ingot	1	0	copper_ingot	Obtain Copper Ingot	Have at least one copper ingot in your inventory.
+hold	iron_ingot	1	0	iron_ingot	Obtain Iron Ingot	Have at least one iron ingot in your inventory.
+hold	raw_iron	1	0	raw_iron	Obtain Raw Iron	Have at least one raw iron in your inventory.
+hold	raw_copper	1	0	raw_copper	Obtain Raw Copper	Have at least one raw copper in your inventory.
+hold	wheat	1	0	wheat	Obtain Wheat	Have at least one wheat in your inventory.
+hold	wheat_seeds	1	0	wheat_seeds	Obtain Wheat Seeds	Have at least one wheat seeds in your inventory.
+hold	beetroot	1	0	beetroot	Obtain Beetroot	Have at least one beetroot in your inventory.
+hold	carrot	1	0	carrot	Obtain Carrot	Have at least one carrot in your inventory.
+hold	potato	1	0	potato	Obtain Potato	Have at least one potato in your inventory.
+hold	apple	1	0	apple	Obtain Apple	Have at least one apple in your inventory.
+hold	bread	1	0	bread	Obtain Bread	Have at least one bread in your inventory.
+hold	cooked_beef	1	0	cooked_beef	Obtain Cooked Beef	Have at least one cooked beef in your inventory.
+hold	cooked_porkchop	1	0	cooked_porkchop	Obtain Cooked Porkchop	Have at least one cooked porkchop in your inventory.
+hold	cooked_chicken	1	0	cooked_chicken	Obtain Cooked Chicken	Have at least one cooked chicken in your inventory.
+hold	cooked_cod	1	0	cooked_cod	Obtain Cooked Cod	Have at least one cooked cod in your inventory.
+hold	egg	1	0	egg	Obtain Egg	Have at least one egg in your inventory.
+hold	feather	1	0	feather	Obtain Feather	Have at least one feather in your inventory.
+hold	leather	1	0	leather	Obtain Leather	Have at least one leather in your inventory.
+hold	bone	1	0	bone	Obtain Bone	Have at least one bone in your inventory.
+hold	string	1	0	string	Obtain String	Have at least one string in your inventory.
+hold	rotten_flesh	1	0	rotten_flesh	Obtain Rotten Flesh	Have at least one rotten flesh in your inventory.
+hold	spider_eye	1	0	spider_eye	Obtain Spider Eye	Have at least one spider eye in your inventory.
+hold	gunpowder	1	0	gunpowder	Obtain Gunpowder	Have at least one gunpowder in your inventory.
+hold	ink_sac	1	0	ink_sac	Obtain Ink Sac	Have at least one ink sac in your inventory.
+hold	sugar	1	0	sugar	Obtain Sugar	Have at least one sugar in your inventory.
+hold	paper	1	0	paper	Obtain Paper	Have at least one paper in your inventory.
+hold	book	1	0	book	Obtain Book	Have at least one book in your inventory.
+hold	clay_ball	1	0	clay_ball	Obtain Clay Ball	Have at least one clay ball in your inventory.
+hold	brick	1	0	brick	Obtain Brick	Have at least one brick in your inventory.
+hold	glass	1	0	glass	Obtain Glass	Have at least one glass in your inventory.
+hold	flint	1	0	flint	Obtain Flint	Have at least one flint in your inventory.
+hold	gravel	1	0	gravel	Obtain Gravel	Have at least one gravel in your inventory.
+hold	sand	1	0	sand	Obtain Sand	Have at least one sand in your inventory.
+hold	red_sand	1	0	red_sand	Obtain Red Sand	Have at least one red sand in your inventory.
+hold	oak_sapling	1	0	oak_sapling	Obtain Oak Sapling	Have at least one oak sapling in your inventory.
+hold	birch_sapling	1	0	birch_sapling	Obtain Birch Sapling	Have at least one birch sapling in your inventory.
+hold	spruce_sapling	1	0	spruce_sapling	Obtain Spruce Sapling	Have at least one spruce sapling in your inventory.
+hold	dandelion	1	0	dandelion	Obtain Dandelion	Have at least one dandelion in your inventory.
+hold	poppy	1	0	poppy	Obtain Poppy	Have at least one poppy in your inventory.
+hold	brown_mushroom	1	0	brown_mushroom	Obtain Brown Mushroom	Have at least one brown mushroom in your inventory.
+hold	red_mushroom	1	0	red_mushroom	Obtain Red Mushroom	Have at least one red mushroom in your inventory.
+hold	cactus	1	0	cactus	Obtain Cactus	Have at least one cactus in your inventory.
+hold	sugar_cane	1	0	sugar_cane	Obtain Sugar Cane	Have at least one sugar cane in your inventory.
+hold	kelp	1	0	kelp	Obtain Kelp	Have at least one kelp in your inventory.
+hold	seagrass	1	0	seagrass	Obtain Seagrass	Have at least one seagrass in your inventory.
+hold	pumpkin	1	0	pumpkin	Obtain Pumpkin	Have at least one pumpkin in your inventory.
+hold	melon_slice	1	0	melon_slice	Obtain Melon Slice	Have at least one melon slice in your inventory.
+hold	sweet_berries	1	0	sweet_berries	Obtain Sweet Berries	Have at least one sweet berries in your inventory.
+hold	honeycomb	1	0	honeycomb	Obtain Honeycomb	Have at least one honeycomb in your inventory.
+hold	white_wool	1	0	white_wool	Obtain White Wool	Have at least one white wool in your inventory.
+hold	black_wool	1	0	black_wool	Obtain Black Wool	Have at least one black wool in your inventory.
+hold	red_wool	1	0	red_wool	Obtain Red Wool	Have at least one red wool in your inventory.
+hold	orange_dye	1	0	orange_dye	Obtain Orange Dye	Have at least one orange dye in your inventory.
+hold	yellow_dye	1	0	yellow_dye	Obtain Yellow Dye	Have at least one yellow dye in your inventory.
+hold	green_dye	1	0	green_dye	Obtain Green Dye	Have at least one green dye in your inventory.
+hold	blue_dye	1	0	blue_dye	Obtain Blue Dye	Have at least one blue dye in your inventory.
+hold	pink_dye	1	0	pink_dye	Obtain Pink Dye	Have at least one pink dye in your inventory.
+hold	gray_dye	1	0	gray_dye	Obtain Gray Dye	Have at least one gray dye in your inventory.
+hold	light_gray_dye	1	0	light_gray_dye	Obtain Light Gray Dye	Have at least one light gray dye in your inventory.
+hold	cyan_dye	1	0	cyan_dye	Obtain Cyan Dye	Have at least one cyan dye in your inventory.
+hold	purple_dye	1	0	purple_dye	Obtain Purple Dye	Have at least one purple dye in your inventory.
+hold	brown_dye	1	0	brown_dye	Obtain Brown Dye	Have at least one brown dye in your inventory.
+hold	black_dye	1	0	black_dye	Obtain Black Dye	Have at least one black dye in your inventory.
+hold	white_dye	1	0	white_dye	Obtain White Dye	Have at least one white dye in your inventory.
+hold	cobblestone	1	0	cobblestone	Obtain Cobblestone	Have at least one cobblestone in your inventory.
+hold	andesite	1	0	andesite	Obtain Andesite	Have at least one andesite in your inventory.
+hold	granite	1	0	granite	Obtain Granite	Have at least one granite in your inventory.
+hold	diorite	1	0	diorite	Obtain Diorite	Have at least one diorite in your inventory.
+hold	calcite	1	0	calcite	Obtain Calcite	Have at least one calcite in your inventory.
+hold	tuff	1	0	tuff	Obtain Tuff	Have at least one tuff in your inventory.
+hold	moss_block	1	0	moss_block	Obtain Moss Block	Have at least one moss block in your inventory.
+hold	pointed_dripstone	1	0	pointed_dripstone	Obtain Pointed Dripstone	Have at least one pointed dripstone in your inventory.
+hold	snowball	1	0	snowball	Obtain Snowball	Have at least one snowball in your inventory.
+hold	ice	1	0	ice	Obtain Ice	Have at least one ice in your inventory.
+hold	vine	1	0	vine	Obtain Vine	Have at least one vine in your inventory.
+hold	lily_pad	1	0	lily_pad	Obtain Lily Pad	Have at least one lily pad in your inventory.
+hold	bamboo	1	0	bamboo	Obtain Bamboo	Have at least one bamboo in your inventory.
+hold	mud	1	0	mud	Obtain Mud	Have at least one mud in your inventory.
+hold	dead_bush	1	0	dead_bush	Obtain Dead Bush	Have at least one dead bush in your inventory.
+hold	gold_ingot	1	1	gold_ingot	Obtain Gold Ingot	Have at least one gold ingot in your inventory.
+hold	raw_gold	1	1	raw_gold	Obtain Raw Gold	Have at least one raw gold in your inventory.
+hold	redstone	1	1	redstone	Obtain Redstone	Have at least one redstone in your inventory.
+hold	lapis_lazuli	1	1	lapis_lazuli	Obtain Lapis Lazuli	Have at least one lapis lazuli in your inventory.
+hold	diamond	1	1	diamond	Obtain Diamond	Have at least one diamond in your inventory.
+hold	emerald	1	1	emerald	Obtain Emerald	Have at least one emerald in your inventory.
+hold	amethyst_shard	1	1	amethyst_shard	Obtain Amethyst Shard	Have at least one amethyst shard in your inventory.
+hold	glow_ink_sac	1	1	glow_ink_sac	Obtain Glow Ink Sac	Have at least one glow ink sac in your inventory.
+hold	nautilus_shell	1	1	nautilus_shell	Obtain Nautilus Shell	Have at least one nautilus shell in your inventory.
+hold	slime_ball	1	1	slime_ball	Obtain Slime Ball	Have at least one slime ball in your inventory.
+hold	ender_pearl	1	1	ender_pearl	Obtain Ender Pearl	Have at least one ender pearl in your inventory.
+hold	obsidian	1	1	obsidian	Obtain Obsidian	Have at least one obsidian in your inventory.
+hold	crying_obsidian	1	1	crying_obsidian	Obtain Crying Obsidian	Have at least one crying obsidian in your inventory.
+hold	quartz	1	1	quartz	Obtain Quartz	Have at least one quartz in your inventory.
+hold	glowstone_dust	1	1	glowstone_dust	Obtain Glowstone Dust	Have at least one glowstone dust in your inventory.
+hold	magma_cream	1	1	magma_cream	Obtain Magma Cream	Have at least one magma cream in your inventory.
+hold	blaze_rod	1	1	blaze_rod	Obtain Blaze Rod	Have at least one blaze rod in your inventory.
+hold	ghast_tear	1	1	ghast_tear	Obtain Ghast Tear	Have at least one ghast tear in your inventory.
+hold	phantom_membrane	1	1	phantom_membrane	Obtain Phantom Membrane	Have at least one phantom membrane in your inventory.
+hold	rabbit_foot	1	1	rabbit_foot	Obtain Rabbit Foot	Have at least one rabbit foot in your inventory.
+hold	turtle_scute	1	1	turtle_scute	Obtain Turtle Scute	Have at least one turtle scute in your inventory.
+hold	armadillo_scute	1	1	armadillo_scute	Obtain Armadillo Scute	Have at least one armadillo scute in your inventory.
+hold	prismarine_shard	1	1	prismarine_shard	Obtain Prismarine Shard	Have at least one prismarine shard in your inventory.
+hold	prismarine_crystals	1	1	prismarine_crystals	Obtain Prismarine Crystals	Have at least one prismarine crystals in your inventory.
+hold	honey_bottle	1	1	honey_bottle	Obtain Honey Bottle	Have at least one honey bottle in your inventory.
+hold	pufferfish	1	1	pufferfish	Obtain Pufferfish	Have at least one pufferfish in your inventory.
+hold	tropical_fish	1	1	tropical_fish	Obtain Tropical Fish	Have at least one tropical fish in your inventory.
+hold	fermented_spider_eye	1	1	fermented_spider_eye	Obtain Fermented Spider Eye	Have at least one fermented spider eye in your inventory.
+hold	golden_apple	1	1	golden_apple	Obtain Golden Apple	Have at least one golden apple in your inventory.
+hold	golden_carrot	1	1	golden_carrot	Obtain Golden Carrot	Have at least one golden carrot in your inventory.
+hold	suspicious_stew	1	1	suspicious_stew	Obtain Suspicious Stew	Have at least one suspicious stew in your inventory.
+hold	cookie	1	1	cookie	Obtain Cookie	Have at least one cookie in your inventory.
+hold	cake	1	1	cake	Obtain Cake	Have at least one cake in your inventory.
+hold	pumpkin_pie	1	1	pumpkin_pie	Obtain Pumpkin Pie	Have at least one pumpkin pie in your inventory.
+hold	rabbit_stew	1	1	rabbit_stew	Obtain Rabbit Stew	Have at least one rabbit stew in your inventory.
+hold	beetroot_soup	1	1	beetroot_soup	Obtain Beetroot Soup	Have at least one beetroot soup in your inventory.
+hold	mushroom_stew	1	1	mushroom_stew	Obtain Mushroom Stew	Have at least one mushroom stew in your inventory.
+hold	turtle_egg	1	1	turtle_egg	Obtain Turtle Egg	Have at least one turtle egg in your inventory.
+hold	sea_pickle	1	1	sea_pickle	Obtain Sea Pickle	Have at least one sea pickle in your inventory.
+hold	sponge	1	1	sponge	Obtain Sponge	Have at least one sponge in your inventory.
+hold	wet_sponge	1	1	wet_sponge	Obtain Wet Sponge	Have at least one wet sponge in your inventory.
+hold	blue_ice	1	1	blue_ice	Obtain Blue Ice	Have at least one blue ice in your inventory.
+hold	packed_ice	1	1	packed_ice	Obtain Packed Ice	Have at least one packed ice in your inventory.
+hold	dripstone_block	1	1	dripstone_block	Obtain Dripstone Block	Have at least one dripstone block in your inventory.
+hold	rooted_dirt	1	1	rooted_dirt	Obtain Rooted Dirt	Have at least one rooted dirt in your inventory.
+hold	azalea	1	1	azalea	Obtain Azalea	Have at least one azalea in your inventory.
+hold	flowering_azalea	1	1	flowering_azalea	Obtain Flowering Azalea	Have at least one flowering azalea in your inventory.
+hold	spore_blossom	1	1	spore_blossom	Obtain Spore Blossom	Have at least one spore blossom in your inventory.
+hold	glow_berries	1	1	glow_berries	Obtain Glow Berries	Have at least one glow berries in your inventory.
+hold	mangrove_propagule	1	1	mangrove_propagule	Obtain Mangrove Propagule	Have at least one mangrove propagule in your inventory.
+hold	cherry_sapling	1	1	cherry_sapling	Obtain Cherry Sapling	Have at least one cherry sapling in your inventory.
+hold	dark_oak_sapling	1	1	dark_oak_sapling	Obtain Dark Oak Sapling	Have at least one dark oak sapling in your inventory.
+hold	jungle_sapling	1	1	jungle_sapling	Obtain Jungle Sapling	Have at least one jungle sapling in your inventory.
+hold	acacia_sapling	1	1	acacia_sapling	Obtain Acacia Sapling	Have at least one acacia sapling in your inventory.
+hold	cocoa_beans	1	1	cocoa_beans	Obtain Cocoa Beans	Have at least one cocoa beans in your inventory.
+hold	crimson_fungus	1	1	crimson_fungus	Obtain Crimson Fungus	Have at least one crimson fungus in your inventory.
+hold	warped_fungus	1	1	warped_fungus	Obtain Warped Fungus	Have at least one warped fungus in your inventory.
+hold	shroomlight	1	1	shroomlight	Obtain Shroomlight	Have at least one shroomlight in your inventory.
+hold	soul_sand	1	1	soul_sand	Obtain Soul Sand	Have at least one soul sand in your inventory.
+hold	soul_soil	1	1	soul_soil	Obtain Soul Soil	Have at least one soul soil in your inventory.
+hold	blackstone	1	1	blackstone	Obtain Blackstone	Have at least one blackstone in your inventory.
+hold	basalt	1	1	basalt	Obtain Basalt	Have at least one basalt in your inventory.
+hold	nether_wart	1	1	nether_wart	Obtain Nether Wart	Have at least one nether wart in your inventory.
+hold	weeping_vines	1	1	weeping_vines	Obtain Weeping Vines	Have at least one weeping vines in your inventory.
+hold	twisting_vines	1	1	twisting_vines	Obtain Twisting Vines	Have at least one twisting vines in your inventory.
+hold	crimson_roots	1	1	crimson_roots	Obtain Crimson Roots	Have at least one crimson roots in your inventory.
+hold	warped_roots	1	1	warped_roots	Obtain Warped Roots	Have at least one warped roots in your inventory.
+hold	end_stone	1	1	end_stone	Obtain End Stone	Have at least one end stone in your inventory.
+hold	ancient_debris	1	2	ancient_debris	Obtain Ancient Debris	Have at least one ancient debris in your inventory.
+hold	netherite_scrap	1	2	netherite_scrap	Obtain Netherite Scrap	Have at least one netherite scrap in your inventory.
+hold	netherite_ingot	1	2	netherite_ingot	Obtain Netherite Ingot	Have at least one netherite ingot in your inventory.
+hold	echo_shard	1	2	echo_shard	Obtain Echo Shard	Have at least one echo shard in your inventory.
+hold	recovery_compass	1	2	recovery_compass	Obtain Recovery Compass	Have at least one recovery compass in your inventory.
+hold	heart_of_the_sea	1	2	heart_of_the_sea	Obtain Heart Of The Sea	Have at least one heart of the sea in your inventory.
+hold	trident	1	2	trident	Obtain Trident	Have at least one trident in your inventory.
+hold	totem_of_undying	1	2	totem_of_undying	Obtain Totem Of Undying	Have at least one totem of undying in your inventory.
+hold	wither_skeleton_skull	1	2	wither_skeleton_skull	Obtain Wither Skeleton Skull	Have at least one wither skeleton skull in your inventory.
+hold	dragon_breath	1	2	dragon_breath	Obtain Dragon Breath	Have at least one dragon breath in your inventory.
+hold	shulker_shell	1	2	shulker_shell	Obtain Shulker Shell	Have at least one shulker shell in your inventory.
+hold	chorus_fruit	1	2	chorus_fruit	Obtain Chorus Fruit	Have at least one chorus fruit in your inventory.
+hold	popped_chorus_fruit	1	2	popped_chorus_fruit	Obtain Popped Chorus Fruit	Have at least one popped chorus fruit in your inventory.
+hold	elytra	1	2	elytra	Obtain Elytra	Have at least one elytra in your inventory.
+hold	nether_star	1	2	nether_star	Obtain Nether Star	Have at least one nether star in your inventory.
+hold	enchanted_golden_apple	1	2	enchanted_golden_apple	Obtain Enchanted Golden Apple	Have at least one enchanted golden apple in your inventory.
+hold	heavy_core	1	2	heavy_core	Obtain Heavy Core	Have at least one heavy core in your inventory.
+hold	breeze_rod	1	2	breeze_rod	Obtain Breeze Rod	Have at least one breeze rod in your inventory.
+hold	wind_charge	1	2	wind_charge	Obtain Wind Charge	Have at least one wind charge in your inventory.
+hold	music_disc_pigstep	1	2	music_disc_pigstep	Obtain Music Disc Pigstep	Have at least one music disc pigstep in your inventory.
+hold	music_disc_otherside	1	2	music_disc_otherside	Obtain Music Disc Otherside	Have at least one music disc otherside in your inventory.
+hold	music_disc_relic	1	2	music_disc_relic	Obtain Music Disc Relic	Have at least one music disc relic in your inventory.
+hold	music_disc_creator	1	2	music_disc_creator	Obtain Music Disc Creator	Have at least one music disc creator in your inventory.
+hold	music_disc_precipice	1	2	music_disc_precipice	Obtain Music Disc Precipice	Have at least one music disc precipice in your inventory.
+hold	sniffer_egg	1	2	sniffer_egg	Obtain Sniffer Egg	Have at least one sniffer egg in your inventory.
+hold	tide_armor_trim_smithing_template	1	2	tide_armor_trim_smithing_template	Obtain Tide Armor Trim Smithing Template	Have at least one tide armor trim smithing template in your inventory.
+hold	silence_armor_trim_smithing_template	1	2	silence_armor_trim_smithing_template	Obtain Silence Armor Trim Smithing Template	Have at least one silence armor trim smithing template in your inventory.
+hold	ward_armor_trim_smithing_template	1	2	ward_armor_trim_smithing_template	Obtain Ward Armor Trim Smithing Template	Have at least one ward armor trim smithing template in your inventory.
+hold	rib_armor_trim_smithing_template	1	2	rib_armor_trim_smithing_template	Obtain Rib Armor Trim Smithing Template	Have at least one rib armor trim smithing template in your inventory.
+hold	snout_armor_trim_smithing_template	1	2	snout_armor_trim_smithing_template	Obtain Snout Armor Trim Smithing Template	Have at least one snout armor trim smithing template in your inventory.
+hold	spire_armor_trim_smithing_template	1	2	spire_armor_trim_smithing_template	Obtain Spire Armor Trim Smithing Template	Have at least one spire armor trim smithing template in your inventory.
+hold	vex_armor_trim_smithing_template	1	2	vex_armor_trim_smithing_template	Obtain Vex Armor Trim Smithing Template	Have at least one vex armor trim smithing template in your inventory.
+hold	coast_armor_trim_smithing_template	1	2	coast_armor_trim_smithing_template	Obtain Coast Armor Trim Smithing Template	Have at least one coast armor trim smithing template in your inventory.
+hold	dune_armor_trim_smithing_template	1	2	dune_armor_trim_smithing_template	Obtain Dune Armor Trim Smithing Template	Have at least one dune armor trim smithing template in your inventory.
+hold	wild_armor_trim_smithing_template	1	2	wild_armor_trim_smithing_template	Obtain Wild Armor Trim Smithing Template	Have at least one wild armor trim smithing template in your inventory.
+hold	eye_armor_trim_smithing_template	1	2	eye_armor_trim_smithing_template	Obtain Eye Armor Trim Smithing Template	Have at least one eye armor trim smithing template in your inventory.
+hold	bolt_armor_trim_smithing_template	1	2	bolt_armor_trim_smithing_template	Obtain Bolt Armor Trim Smithing Template	Have at least one bolt armor trim smithing template in your inventory.
+hold	flow_armor_trim_smithing_template	1	2	flow_armor_trim_smithing_template	Obtain Flow Armor Trim Smithing Template	Have at least one flow armor trim smithing template in your inventory.
+craft	crafting_table	1	0	crafting_table	Craft Crafting Table	Craft crafting table yourself during this match.
+craft	furnace	1	0	furnace	Craft Furnace	Craft furnace yourself during this match.
+craft	chest	1	0	chest	Craft Chest	Craft chest yourself during this match.
+craft	barrel	1	0	barrel	Craft Barrel	Craft barrel yourself during this match.
+craft	ladder	1	0	ladder	Craft Ladder	Craft ladder yourself during this match.
+craft	torch	1	0	torch	Craft Torch	Craft torch yourself during this match.
+craft	stone_pickaxe	1	0	stone_pickaxe	Craft Stone Pickaxe	Craft stone pickaxe yourself during this match.
+craft	stone_axe	1	0	stone_axe	Craft Stone Axe	Craft stone axe yourself during this match.
+craft	stone_sword	1	0	stone_sword	Craft Stone Sword	Craft stone sword yourself during this match.
+craft	wooden_hoe	1	0	wooden_hoe	Craft Wooden Hoe	Craft wooden hoe yourself during this match.
+craft	wooden_shovel	1	0	wooden_shovel	Craft Wooden Shovel	Craft wooden shovel yourself during this match.
+craft	shield	1	0	shield	Craft Shield	Craft shield yourself during this match.
+craft	bucket	1	0	bucket	Craft Bucket	Craft bucket yourself during this match.
+craft	shears	1	0	shears	Craft Shears	Craft shears yourself during this match.
+craft	fishing_rod	1	0	fishing_rod	Craft Fishing Rod	Craft fishing rod yourself during this match.
+craft	bow	1	0	bow	Craft Bow	Craft bow yourself during this match.
+craft	oak_boat	1	0	oak_boat	Craft Oak Boat	Craft oak boat yourself during this match.
+craft	oak_sign	1	0	oak_sign	Craft Oak Sign	Craft oak sign yourself during this match.
+craft	oak_door	1	0	oak_door	Craft Oak Door	Craft oak door yourself during this match.
+craft	oak_trapdoor	1	0	oak_trapdoor	Craft Oak Trapdoor	Craft oak trapdoor yourself during this match.
+craft	oak_fence	1	0	oak_fence	Craft Oak Fence	Craft oak fence yourself during this match.
+craft	oak_fence_gate	1	0	oak_fence_gate	Craft Oak Fence Gate	Craft oak fence gate yourself during this match.
+craft	stone_bricks	1	0	stone_bricks	Craft Stone Bricks	Craft stone bricks yourself during this match.
+craft	glass_pane	1	0	glass_pane	Craft Glass Pane	Craft glass pane yourself during this match.
+craft	flower_pot	1	0	flower_pot	Craft Flower Pot	Craft flower pot yourself during this match.
+craft	bowl	1	0	bowl	Craft Bowl	Craft bowl yourself during this match.
+craft	campfire	1	0	campfire	Craft Campfire	Craft campfire yourself during this match.
+craft	composter	1	0	composter	Craft Composter	Craft composter yourself during this match.
+craft	loom	1	0	loom	Craft Loom	Craft loom yourself during this match.
+craft	cartography_table	1	0	cartography_table	Craft Cartography Table	Craft cartography table yourself during this match.
+craft	smithing_table	1	0	smithing_table	Craft Smithing Table	Craft smithing table yourself during this match.
+craft	fletching_table	1	0	fletching_table	Craft Fletching Table	Craft fletching table yourself during this match.
+craft	stonecutter	1	0	stonecutter	Craft Stonecutter	Craft stonecutter yourself during this match.
+craft	grindstone	1	0	grindstone	Craft Grindstone	Craft grindstone yourself during this match.
+craft	lever	1	0	lever	Craft Lever	Craft lever yourself during this match.
+craft	stone_button	1	0	stone_button	Craft Stone Button	Craft stone button yourself during this match.
+craft	stone_pressure_plate	1	0	stone_pressure_plate	Craft Stone Pressure Plate	Craft stone pressure plate yourself during this match.
+craft	redstone_torch	1	0	redstone_torch	Craft Redstone Torch	Craft redstone torch yourself during this match.
+craft	painting	1	0	painting	Craft Painting	Craft painting yourself during this match.
+craft	item_frame	1	0	item_frame	Craft Item Frame	Craft item frame yourself during this match.
+craft	armor_stand	1	0	armor_stand	Craft Armor Stand	Craft armor stand yourself during this match.
+craft	jack_o_lantern	1	0	jack_o_lantern	Craft Jack O Lantern	Craft jack o lantern yourself during this match.
+craft	hay_block	1	0	hay_block	Craft Hay Block	Craft hay block yourself during this match.
+craft	white_bed	1	0	white_bed	Craft White Bed	Craft white bed yourself during this match.
+craft	iron_pickaxe	1	1	iron_pickaxe	Craft Iron Pickaxe	Craft iron pickaxe yourself during this match.
+craft	iron_axe	1	1	iron_axe	Craft Iron Axe	Craft iron axe yourself during this match.
+craft	iron_sword	1	1	iron_sword	Craft Iron Sword	Craft iron sword yourself during this match.
+craft	iron_chestplate	1	1	iron_chestplate	Craft Iron Chestplate	Craft iron chestplate yourself during this match.
+craft	iron_boots	1	1	iron_boots	Craft Iron Boots	Craft iron boots yourself during this match.
+craft	iron_helmet	1	1	iron_helmet	Craft Iron Helmet	Craft iron helmet yourself during this match.
+craft	iron_leggings	1	1	iron_leggings	Craft Iron Leggings	Craft iron leggings yourself during this match.
+craft	golden_helmet	1	1	golden_helmet	Craft Golden Helmet	Craft golden helmet yourself during this match.
+craft	golden_pickaxe	1	1	golden_pickaxe	Craft Golden Pickaxe	Craft golden pickaxe yourself during this match.
+craft	diamond_pickaxe	1	1	diamond_pickaxe	Craft Diamond Pickaxe	Craft diamond pickaxe yourself during this match.
+craft	diamond_sword	1	1	diamond_sword	Craft Diamond Sword	Craft diamond sword yourself during this match.
+craft	diamond_hoe	1	1	diamond_hoe	Craft Diamond Hoe	Craft diamond hoe yourself during this match.
+craft	diamond_shovel	1	1	diamond_shovel	Craft Diamond Shovel	Craft diamond shovel yourself during this match.
+craft	diamond_axe	1	1	diamond_axe	Craft Diamond Axe	Craft diamond axe yourself during this match.
+craft	crossbow	1	1	crossbow	Craft Crossbow	Craft crossbow yourself during this match.
+craft	clock	1	1	clock	Craft Clock	Craft clock yourself during this match.
+craft	compass	1	1	compass	Craft Compass	Craft compass yourself during this match.
+craft	map	1	1	map	Craft Map	Craft map yourself during this match.
+craft	lead	1	1	lead	Craft Lead	Craft lead yourself during this match.
+craft	bookshelf	1	1	bookshelf	Craft Bookshelf	Craft bookshelf yourself during this match.
+craft	lectern	1	1	lectern	Craft Lectern	Craft lectern yourself during this match.
+craft	anvil	1	1	anvil	Craft Anvil	Craft anvil yourself during this match.
+craft	enchanting_table	1	1	enchanting_table	Craft Enchanting Table	Craft enchanting table yourself during this match.
+craft	brewing_stand	1	1	brewing_stand	Craft Brewing Stand	Craft brewing stand yourself during this match.
+craft	cauldron	1	1	cauldron	Craft Cauldron	Craft cauldron yourself during this match.
+craft	blast_furnace	1	1	blast_furnace	Craft Blast Furnace	Craft blast furnace yourself during this match.
+craft	smoker	1	1	smoker	Craft Smoker	Craft smoker yourself during this match.
+craft	hopper	1	1	hopper	Craft Hopper	Craft hopper yourself during this match.
+craft	dropper	1	1	dropper	Craft Dropper	Craft dropper yourself during this match.
+craft	dispenser	1	1	dispenser	Craft Dispenser	Craft dispenser yourself during this match.
+craft	piston	1	1	piston	Craft Piston	Craft piston yourself during this match.
+craft	sticky_piston	1	1	sticky_piston	Craft Sticky Piston	Craft sticky piston yourself during this match.
+craft	observer	1	1	observer	Craft Observer	Craft observer yourself during this match.
+craft	repeater	1	1	repeater	Craft Repeater	Craft repeater yourself during this match.
+craft	comparator	1	1	comparator	Craft Comparator	Craft comparator yourself during this match.
+craft	target	1	1	target	Craft Target	Craft target yourself during this match.
+craft	daylight_detector	1	1	daylight_detector	Craft Daylight Detector	Craft daylight detector yourself during this match.
+craft	note_block	1	1	note_block	Craft Note Block	Craft note block yourself during this match.
+craft	jukebox	1	1	jukebox	Craft Jukebox	Craft jukebox yourself during this match.
+craft	rail	1	1	rail	Craft Rail	Craft rail yourself during this match.
+craft	powered_rail	1	1	powered_rail	Craft Powered Rail	Craft powered rail yourself during this match.
+craft	detector_rail	1	1	detector_rail	Craft Detector Rail	Craft detector rail yourself during this match.
+craft	activator_rail	1	1	activator_rail	Craft Activator Rail	Craft activator rail yourself during this match.
+craft	minecart	1	1	minecart	Craft Minecart	Craft minecart yourself during this match.
+craft	chest_minecart	1	1	chest_minecart	Craft Chest Minecart	Craft chest minecart yourself during this match.
+craft	hopper_minecart	1	1	hopper_minecart	Craft Hopper Minecart	Craft hopper minecart yourself during this match.
+craft	tnt	1	1	tnt	Craft Tnt	Craft tnt yourself during this match.
+craft	lantern	1	1	lantern	Craft Lantern	Craft lantern yourself during this match.
+craft	soul_lantern	1	1	soul_lantern	Craft Soul Lantern	Craft soul lantern yourself during this match.
+craft	soul_campfire	1	1	soul_campfire	Craft Soul Campfire	Craft soul campfire yourself during this match.
+craft	lightning_rod	1	1	lightning_rod	Craft Lightning Rod	Craft lightning rod yourself during this match.
+craft	spyglass	1	1	spyglass	Craft Spyglass	Craft spyglass yourself during this match.
+craft	brush	1	1	brush	Craft Brush	Craft brush yourself during this match.
+craft	decorated_pot	1	1	decorated_pot	Craft Decorated Pot	Craft decorated pot yourself during this match.
+craft	copper_bulb	1	1	copper_bulb	Craft Copper Bulb	Craft copper bulb yourself during this match.
+craft	crafter	1	1	crafter	Craft Crafter	Craft crafter yourself during this match.
+craft	chiseled_bookshelf	1	1	chiseled_bookshelf	Craft Chiseled Bookshelf	Craft chiseled bookshelf yourself during this match.
+craft	scaffolding	1	1	scaffolding	Craft Scaffolding	Craft scaffolding yourself during this match.
+craft	honey_block	1	1	honey_block	Craft Honey Block	Craft honey block yourself during this match.
+craft	slime_block	1	1	slime_block	Craft Slime Block	Craft slime block yourself during this match.
+craft	fire_charge	1	1	fire_charge	Craft Fire Charge	Craft fire charge yourself during this match.
+craft	magma_block	1	1	magma_block	Craft Magma Block	Craft magma block yourself during this match.
+craft	respawn_anchor	1	1	respawn_anchor	Craft Respawn Anchor	Craft respawn anchor yourself during this match.
+craft	ender_chest	1	1	ender_chest	Craft Ender Chest	Craft ender chest yourself during this match.
+craft	diamond_chestplate	1	2	diamond_chestplate	Craft Diamond Chestplate	Craft diamond chestplate yourself during this match.
+craft	diamond_helmet	1	2	diamond_helmet	Craft Diamond Helmet	Craft diamond helmet yourself during this match.
+craft	diamond_leggings	1	2	diamond_leggings	Craft Diamond Leggings	Craft diamond leggings yourself during this match.
+craft	diamond_boots	1	2	diamond_boots	Craft Diamond Boots	Craft diamond boots yourself during this match.
+craft	beacon	1	2	beacon	Craft Beacon	Craft beacon yourself during this match.
+craft	conduit	1	2	conduit	Craft Conduit	Craft conduit yourself during this match.
+craft	shulker_box	1	2	shulker_box	Craft Shulker Box	Craft shulker box yourself during this match.
+craft	end_crystal	1	2	end_crystal	Craft End Crystal	Craft end crystal yourself during this match.
+craft	lodestone	1	2	lodestone	Craft Lodestone	Craft lodestone yourself during this match.
+craft	purple_shulker_box	1	2	purple_shulker_box	Craft Purple Shulker Box	Craft purple shulker box yourself during this match.
+craft	firework_rocket	1	2	firework_rocket	Craft Firework Rocket	Craft firework rocket yourself during this match.
+craft	turtle_helmet	1	2	turtle_helmet	Craft Turtle Helmet	Craft turtle helmet yourself during this match.
+craft	golden_apple	1	2	golden_apple	Craft Golden Apple	Craft golden apple yourself during this match.
+craft	fermented_spider_eye	1	2	fermented_spider_eye	Craft Fermented Spider Eye	Craft fermented spider eye yourself during this match.
+craft	rabbit_stew	1	2	rabbit_stew	Craft Rabbit Stew	Craft rabbit stew yourself during this match.
+craft	cake	1	2	cake	Craft Cake	Craft cake yourself during this match.
+kill	zombie	1	0	zombie_spawn_egg	Defeat Zombie	Receive kill credit for a zombie.
+kill	skeleton	1	0	skeleton_spawn_egg	Defeat Skeleton	Receive kill credit for a skeleton.
+kill	creeper	1	0	creeper_spawn_egg	Defeat Creeper	Receive kill credit for a creeper.
+kill	spider	1	0	spider_spawn_egg	Defeat Spider	Receive kill credit for a spider.
+kill	cow	1	0	cow_spawn_egg	Defeat Cow	Receive kill credit for a cow.
+kill	pig	1	0	pig_spawn_egg	Defeat Pig	Receive kill credit for a pig.
+kill	sheep	1	0	sheep_spawn_egg	Defeat Sheep	Receive kill credit for a sheep.
+kill	chicken	1	0	chicken_spawn_egg	Defeat Chicken	Receive kill credit for a chicken.
+kill	rabbit	1	0	rabbit_spawn_egg	Defeat Rabbit	Receive kill credit for a rabbit.
+kill	squid	1	0	squid_spawn_egg	Defeat Squid	Receive kill credit for a squid.
+kill	salmon	1	0	salmon_spawn_egg	Defeat Salmon	Receive kill credit for a salmon.
+kill	cod	1	0	cod_spawn_egg	Defeat Cod	Receive kill credit for a cod.
+kill	bat	1	0	bat_spawn_egg	Defeat Bat	Receive kill credit for a bat.
+kill	enderman	1	1	enderman_spawn_egg	Defeat Enderman	Receive kill credit for a enderman.
+kill	witch	1	1	witch_spawn_egg	Defeat Witch	Receive kill credit for a witch.
+kill	slime	1	1	slime_spawn_egg	Defeat Slime	Receive kill credit for a slime.
+kill	drowned	1	1	drowned_spawn_egg	Defeat Drowned	Receive kill credit for a drowned.
+kill	husk	1	1	husk_spawn_egg	Defeat Husk	Receive kill credit for a husk.
+kill	stray	1	1	stray_spawn_egg	Defeat Stray	Receive kill credit for a stray.
+kill	phantom	1	1	phantom_spawn_egg	Defeat Phantom	Receive kill credit for a phantom.
+kill	pillager	1	1	pillager_spawn_egg	Defeat Pillager	Receive kill credit for a pillager.
+kill	vindicator	1	1	vindicator_spawn_egg	Defeat Vindicator	Receive kill credit for a vindicator.
+kill	evoker	1	1	evoker_spawn_egg	Defeat Evoker	Receive kill credit for a evoker.
+kill	guardian	1	1	guardian_spawn_egg	Defeat Guardian	Receive kill credit for a guardian.
+kill	blaze	1	1	blaze_spawn_egg	Defeat Blaze	Receive kill credit for a blaze.
+kill	magma_cube	1	1	magma_cube_spawn_egg	Defeat Magma Cube	Receive kill credit for a magma cube.
+kill	ghast	1	1	ghast_spawn_egg	Defeat Ghast	Receive kill credit for a ghast.
+kill	hoglin	1	1	hoglin_spawn_egg	Defeat Hoglin	Receive kill credit for a hoglin.
+kill	piglin	1	1	piglin_spawn_egg	Defeat Piglin	Receive kill credit for a piglin.
+kill	zombified_piglin	1	1	zombified_piglin_spawn_egg	Defeat Zombified Piglin	Receive kill credit for a zombified piglin.
+kill	cave_spider	1	1	cave_spider_spawn_egg	Defeat Cave Spider	Receive kill credit for a cave spider.
+kill	silverfish	1	1	silverfish_spawn_egg	Defeat Silverfish	Receive kill credit for a silverfish.
+kill	wolf	1	1	wolf_spawn_egg	Defeat Wolf	Receive kill credit for a wolf.
+kill	polar_bear	1	1	polar_bear_spawn_egg	Defeat Polar Bear	Receive kill credit for a polar bear.
+kill	goat	1	1	goat_spawn_egg	Defeat Goat	Receive kill credit for a goat.
+kill	bee	1	1	bee_spawn_egg	Defeat Bee	Receive kill credit for a bee.
+kill	elder_guardian	1	2	elder_guardian_spawn_egg	Defeat Elder Guardian	Receive kill credit for a elder guardian.
+kill	wither_skeleton	1	2	wither_skeleton_spawn_egg	Defeat Wither Skeleton	Receive kill credit for a wither skeleton.
+kill	ravager	1	2	ravager_spawn_egg	Defeat Ravager	Receive kill credit for a ravager.
+kill	shulker	1	2	shulker_spawn_egg	Defeat Shulker	Receive kill credit for a shulker.
+kill	ender_dragon	1	2	dragon_head	Defeat Ender Dragon	Receive kill credit for a ender dragon.
+kill	wither	1	2	nether_star	Defeat Wither	Receive kill credit for a wither.
+kill	warden	1	2	echo_shard	Defeat Warden	Receive kill credit for a warden.
+kill	piglin_brute	1	2	piglin_brute_spawn_egg	Defeat Piglin Brute	Receive kill credit for a piglin brute.
+kill	breeze	1	2	breeze_spawn_egg	Defeat Breeze	Receive kill credit for a breeze.
+kill	bogged	1	2	bogged_spawn_egg	Defeat Bogged	Receive kill credit for a bogged.
+mine	stone	10	0	stone	Mine 10 Stone	Personally break 10 blocks of stone during this match.
+mine	cobblestone	10	0	cobblestone	Mine 10 Cobblestone	Personally break 10 blocks of cobblestone during this match.
+mine	coal_ore	10	0	coal_ore	Mine 10 Coal Ore	Personally break 10 blocks of coal ore during this match.
+mine	oak_log	10	0	oak_log	Mine 10 Oak Log	Personally break 10 blocks of oak log during this match.
+mine	birch_log	10	0	birch_log	Mine 10 Birch Log	Personally break 10 blocks of birch log during this match.
+mine	spruce_log	10	0	spruce_log	Mine 10 Spruce Log	Personally break 10 blocks of spruce log during this match.
+mine	dirt	10	0	dirt	Mine 10 Dirt	Personally break 10 blocks of dirt during this match.
+mine	gravel	10	0	gravel	Mine 10 Gravel	Personally break 10 blocks of gravel during this match.
+mine	sand	10	0	sand	Mine 10 Sand	Personally break 10 blocks of sand during this match.
+mine	grass_block	10	0	grass_block	Mine 10 Grass Block	Personally break 10 blocks of grass block during this match.
+mine	clay	10	0	clay	Mine 10 Clay	Personally break 10 blocks of clay during this match.
+mine	netherrack	10	0	netherrack	Mine 10 Netherrack	Personally break 10 blocks of netherrack during this match.
+mine	iron_ore	1	1	iron_ore	Mine Iron Ore	Personally break one block of iron ore during this match.
+mine	copper_ore	1	1	copper_ore	Mine Copper Ore	Personally break one block of copper ore during this match.
+mine	gold_ore	1	1	gold_ore	Mine Gold Ore	Personally break one block of gold ore during this match.
+mine	redstone_ore	1	1	redstone_ore	Mine Redstone Ore	Personally break one block of redstone ore during this match.
+mine	lapis_ore	1	1	lapis_ore	Mine Lapis Ore	Personally break one block of lapis ore during this match.
+mine	diamond_ore	1	1	diamond_ore	Mine Diamond Ore	Personally break one block of diamond ore during this match.
+mine	deepslate_diamond_ore	1	1	deepslate_diamond_ore	Mine Deepslate Diamond Ore	Personally break one block of deepslate diamond ore during this match.
+mine	emerald_ore	1	1	emerald_ore	Mine Emerald Ore	Personally break one block of emerald ore during this match.
+mine	deepslate_iron_ore	1	1	deepslate_iron_ore	Mine Deepslate Iron Ore	Personally break one block of deepslate iron ore during this match.
+mine	amethyst_block	1	1	amethyst_block	Mine Amethyst Block	Personally break one block of amethyst block during this match.
+mine	obsidian	1	1	obsidian	Mine Obsidian	Personally break one block of obsidian during this match.
+mine	nether_quartz_ore	1	1	nether_quartz_ore	Mine Nether Quartz Ore	Personally break one block of nether quartz ore during this match.
+mine	nether_gold_ore	1	1	nether_gold_ore	Mine Nether Gold Ore	Personally break one block of nether gold ore during this match.
+mine	glowstone	1	1	glowstone	Mine Glowstone	Personally break one block of glowstone during this match.
+mine	spawner	1	1	spawner	Mine Spawner	Personally break one block of spawner during this match.
+mine	ancient_debris	1	2	ancient_debris	Mine Ancient Debris	Personally break one block of ancient debris during this match.
+mine	deepslate_emerald_ore	1	2	deepslate_emerald_ore	Mine Deepslate Emerald Ore	Personally break one block of deepslate emerald ore during this match.
+mine	crying_obsidian	1	2	crying_obsidian	Mine Crying Obsidian	Personally break one block of crying obsidian during this match.
+mine	budding_amethyst	1	2	budding_amethyst	Mine Budding Amethyst	Personally break one block of budding amethyst during this match.
+biome	plains	1	0	compass	Visit Plains	Stand inside the plains biome during the match.
+biome	forest	1	0	compass	Visit Forest	Stand inside the forest biome during the match.
+biome	birch_forest	1	0	compass	Visit Birch Forest	Stand inside the birch forest biome during the match.
+biome	river	1	0	compass	Visit River	Stand inside the river biome during the match.
+biome	beach	1	0	compass	Visit Beach	Stand inside the beach biome during the match.
+biome	meadow	1	0	compass	Visit Meadow	Stand inside the meadow biome during the match.
+biome	ocean	1	0	compass	Visit Ocean	Stand inside the ocean biome during the match.
+biome	desert	1	1	sand	Visit Desert	Stand inside the desert biome during the match.
+biome	savanna	1	1	compass	Visit Savanna	Stand inside the savanna biome during the match.
+biome	swamp	1	1	compass	Visit Swamp	Stand inside the swamp biome during the match.
+biome	mangrove_swamp	1	1	compass	Visit Mangrove Swamp	Stand inside the mangrove swamp biome during the match.
+biome	jungle	1	1	compass	Visit Jungle	Stand inside the jungle biome during the match.
+biome	bamboo_jungle	1	1	compass	Visit Bamboo Jungle	Stand inside the bamboo jungle biome during the match.
+biome	dark_forest	1	1	compass	Visit Dark Forest	Stand inside the dark forest biome during the match.
+biome	cherry_grove	1	1	cherry_sapling	Visit Cherry Grove	Stand inside the cherry grove biome during the match.
+biome	badlands	1	1	red_sand	Visit Badlands	Stand inside the badlands biome during the match.
+biome	snowy_plains	1	1	compass	Visit Snowy Plains	Stand inside the snowy plains biome during the match.
+biome	ice_spikes	1	1	compass	Visit Ice Spikes	Stand inside the ice spikes biome during the match.
+biome	taiga	1	1	compass	Visit Taiga	Stand inside the taiga biome during the match.
+biome	old_growth_pine_taiga	1	1	compass	Visit Old Growth Pine Taiga	Stand inside the old growth pine taiga biome during the match.
+biome	mushroom_fields	1	1	mycelium	Visit Mushroom Fields	Stand inside the mushroom fields biome during the match.
+biome	lush_caves	1	1	moss_block	Visit Lush Caves	Stand inside the lush caves biome during the match.
+biome	dripstone_caves	1	1	pointed_dripstone	Visit Dripstone Caves	Stand inside the dripstone caves biome during the match.
+biome	nether_wastes	1	1	netherrack	Visit Nether Wastes	Stand inside the nether wastes biome during the match.
+biome	crimson_forest	1	1	compass	Visit Crimson Forest	Stand inside the crimson forest biome during the match.
+biome	warped_forest	1	1	compass	Visit Warped Forest	Stand inside the warped forest biome during the match.
+biome	soul_sand_valley	1	1	compass	Visit Soul Sand Valley	Stand inside the soul sand valley biome during the match.
+biome	basalt_deltas	1	1	compass	Visit Basalt Deltas	Stand inside the basalt deltas biome during the match.
+biome	deep_dark	1	2	sculk	Visit Deep Dark	Stand inside the deep dark biome during the match.
+biome	frozen_peaks	1	2	compass	Visit Frozen Peaks	Stand inside the frozen peaks biome during the match.
+biome	jagged_peaks	1	2	compass	Visit Jagged Peaks	Stand inside the jagged peaks biome during the match.
+biome	end_highlands	1	2	end_stone	Visit End Highlands	Stand inside the end highlands biome during the match.
+biome	end_midlands	1	2	end_stone	Visit End Midlands	Stand inside the end midlands biome during the match.
+custom	jump	100	0	rabbit_foot	Jump 100 times	Perform 100 jumps.
+custom	walk_one_cm	100000	0	leather_boots	Walk 1 km	Walk a total of 1,000 blocks.
+custom	sprint_one_cm	100000	0	sugar	Sprint 1 km	Sprint a total of 1,000 blocks.
+custom	swim_one_cm	20000	0	cod	Swim 200 blocks	Swim a total of 200 blocks.
+custom	fish_caught	3	0	fishing_rod	Catch 3 fish	Catch three fish with a fishing rod.
+custom	sleep_in_bed	1	0	red_bed	Sleep in a bed	Successfully use a bed to sleep.
+custom	talked_to_villager	1	0	emerald	Talk to a villager	Open a villager trading interaction.
+custom	trade_with_villager	3	1	emerald	Trade three times	Complete three villager trades.
+custom	animals_bred	3	1	wheat	Breed three animals	Breed animals three times.
+custom	boat_one_cm	100000	0	oak_boat	Row 1 km	Travel 1,000 blocks by boat.
+custom	horse_one_cm	50000	1	saddle	Ride 500 blocks	Ride a horse for 500 blocks.
+custom	minecart_one_cm	10000	1	minecart	Ride a minecart	Travel 100 blocks by minecart.
+custom	enchant_item	1	1	enchanting_table	Enchant an item	Enchant an item at an enchanting table.
+custom	bell_ring	1	0	bell	Ring a bell	Ring a village bell.
+custom	play_record	1	1	jukebox	Play a record	Insert a record into a jukebox.
+custom	eat_cake_slice	1	1	cake	Eat cake	Eat a slice of placed cake.
+custom	pot_flower	1	0	flower_pot	Pot a flower	Place a plant in a flower pot.
+custom	open_enderchest	1	1	ender_chest	Open an Ender Chest	Open an Ender Chest.
+custom	raid_win	1	2	emerald	Win a raid	Receive credit for winning a raid.
+custom	aviate_one_cm	100000	2	elytra	Glide 1 km	Travel 1,000 blocks using elytra.
+custom	strider_one_cm	10000	1	warped_fungus_on_a_stick	Ride a strider	Travel 100 blocks on a strider.
+custom	clean_armor	1	1	leather_chestplate	Wash armor	Remove dye from leather armor in a cauldron.
+custom	clean_banner	1	1	white_banner	Wash a banner	Wash a banner in a cauldron.
+advancement	story/smelt_iron	1	0	iron_ingot	Acquire Hardware	Earn the vanilla advancement Acquire Hardware after the match starts.
+advancement	story/obtain_armor	1	0	iron_chestplate	Suit Up	Earn the vanilla advancement Suit Up after the match starts.
+advancement	story/lava_bucket	1	1	lava_bucket	Hot Stuff	Earn the vanilla advancement Hot Stuff after the match starts.
+advancement	story/deflect_arrow	1	1	shield	Not Today, Thank You	Earn the vanilla advancement Not Today, Thank You after the match starts.
+advancement	story/form_obsidian	1	1	obsidian	Ice Bucket Challenge	Earn the vanilla advancement Ice Bucket Challenge after the match starts.
+advancement	story/mine_diamond	1	1	diamond	Diamonds!	Earn the vanilla advancement Diamonds! after the match starts.
+advancement	story/enter_the_nether	1	1	obsidian	We Need to Go Deeper	Earn the vanilla advancement We Need to Go Deeper after the match starts.
+advancement	story/enchant_item	1	1	enchanting_table	Enchanter	Earn the vanilla advancement Enchanter after the match starts.
+advancement	story/follow_ender_eye	1	2	ender_eye	Eye Spy	Earn the vanilla advancement Eye Spy after the match starts.
+advancement	story/enter_the_end	1	2	end_portal_frame	The End?	Earn the vanilla advancement The End? after the match starts.
+advancement	adventure/shoot_arrow	1	0	bow	Take Aim	Earn the vanilla advancement Take Aim after the match starts.
+advancement	adventure/trade	1	0	emerald	What a Deal!	Earn the vanilla advancement What a Deal! after the match starts.
+advancement	adventure/ol_betsy	1	1	crossbow	Ol’ Betsy	Earn the vanilla advancement Ol’ Betsy after the match starts.
+advancement	adventure/voluntary_exile	1	1	white_banner	Voluntary Exile	Earn the vanilla advancement Voluntary Exile after the match starts.
+advancement	adventure/throw_trident	1	2	trident	A Throwaway Joke	Earn the vanilla advancement A Throwaway Joke after the match starts.
+advancement	adventure/totem_of_undying	1	2	totem_of_undying	Postmortal	Earn the vanilla advancement Postmortal after the match starts.
+advancement	adventure/lightning_rod_with_villager_no_fire	1	2	lightning_rod	Surge Protector	Earn the vanilla advancement Surge Protector after the match starts.
+advancement	adventure/fall_from_world_height	1	2	water_bucket	Caves & Cliffs	Earn the vanilla advancement Caves & Cliffs after the match starts.
+advancement	adventure/spyglass_at_parrot	1	1	spyglass	Is It a Bird?	Earn the vanilla advancement Is It a Bird? after the match starts.
+advancement	adventure/spyglass_at_ghast	1	2	spyglass	Is It a Balloon?	Earn the vanilla advancement Is It a Balloon? after the match starts.
+advancement	husbandry/tame_an_animal	1	0	bone	Best Friends Forever	Earn the vanilla advancement Best Friends Forever after the match starts.
+advancement	husbandry/fishy_business	1	0	fishing_rod	Fishy Business	Earn the vanilla advancement Fishy Business after the match starts.
+advancement	husbandry/plant_seed	1	0	wheat_seeds	A Seedy Place	Earn the vanilla advancement A Seedy Place after the match starts.
+advancement	husbandry/safely_harvest_honey	1	1	honey_bottle	Bee Our Guest	Earn the vanilla advancement Bee Our Guest after the match starts.
+advancement	husbandry/silk_touch_nest	1	2	bee_nest	Total Beelocation	Earn the vanilla advancement Total Beelocation after the match starts.
+advancement	husbandry/ride_a_boat_with_a_goat	1	1	oak_boat	Whatever Floats Your Goat!	Earn the vanilla advancement Whatever Floats Your Goat! after the match starts.
+advancement	husbandry/obtain_sniffer_egg	1	2	sniffer_egg	Smells Interesting	Earn the vanilla advancement Smells Interesting after the match starts.
+advancement	nether/return_to_sender	1	2	fire_charge	Return to Sender	Earn the vanilla advancement Return to Sender after the match starts.
+advancement	nether/obtain_blaze_rod	1	1	blaze_rod	Into Fire	Earn the vanilla advancement Into Fire after the match starts.
+advancement	nether/distract_piglin	1	1	gold_ingot	Oh Shiny	Earn the vanilla advancement Oh Shiny after the match starts.
+advancement	nether/ride_strider	1	1	warped_fungus_on_a_stick	This Boat Has Legs	Earn the vanilla advancement This Boat Has Legs after the match starts.
+advancement	nether/fast_travel	1	2	ender_pearl	Subspace Bubble	Earn the vanilla advancement Subspace Bubble after the match starts.
+advancement	nether/create_beacon	1	2	beacon	Bring Home the Beacon	Earn the vanilla advancement Bring Home the Beacon after the match starts.
+advancement	end/kill_dragon	1	2	dragon_head	Free the End	Earn the vanilla advancement Free the End after the match starts.
+advancement	end/enter_end_gateway	1	2	ender_pearl	Remote Getaway	Earn the vanilla advancement Remote Getaway after the match starts.
+advancement	end/find_end_city	1	2	purpur_block	The City at the End of the Game	Earn the vanilla advancement The City at the End of the Game after the match starts.
+dimension	nether	1	1	netherrack	Enter the Nether	Enter the Nether dimension.
+dimension	end	1	2	end_stone	Enter the End	Enter the End dimension.
+state	high	200	1	scaffolding	Reach Y 200	Stand at Y level 200 or higher in the Overworld.
+state	low	-50	1	deepslate	Reach Y -50	Stand at Y level -50 or lower in the Overworld.
+state	xp	15	1	experience_bottle	Reach level 15	Reach experience level 15.
+state	xp30	30	2	experience_bottle	Reach level 30	Reach experience level 30.

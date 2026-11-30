@@ -1,0 +1,5 @@
+.gradle/
+.build-tools/
+build/
+run/
+build-log.txt
