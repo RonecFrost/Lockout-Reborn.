@@ -1,3 +1,7 @@
+# Lockout Reborn v0.2.3
+
+Mining is now driven by confirmed player block breaks, and generic overworld ore goals accept their deepslate variants. Hunting uses player-attributed living-entity deaths. All matches begin with a three-second countdown and stopwatch starts at GO. Optional Fresh start (off by default, requires confirmation) erases participant inventory and XP, restores health/hunger, teleports everyone to a safe randomly chosen Overworld surface location 2–10k blocks from world spawn and sets individual respawn points. Existing advancements are preserved and previously completed advancement goals remain excluded. Advancement descriptions now explain how to earn them.
+
 # Lockout Reborn v0.2.2
 
 Every board tile shows a small category item in its lower-right corner: chest (obtain), crafting table (craft), sword (kill), pickaxe (mine), nether star (advancement), compass (biome), eye of ender (dimension), clock (activity), golden apple (condition). Open the normal inventory or pause menu and hover a tile to read its exact objective, difficulty and owner. The inventory board adapts to the available side space and does not intercept inventory slots. The full board and objective browser remain available. No match rules or objective catalog changes.

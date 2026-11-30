@@ -120,7 +120,7 @@ public final class ClientUI {
         Minecraft mc=Minecraft.getInstance();
         g.pose().pushPose();g.pose().translate(layout.x(),layout.y(),0);g.pose().scale(layout.scale(),layout.scale(),1);
         int y=0;
-        String title=v.solo()?(v.active()?"SOLO  ":"DONE  ")+time(v.seconds()):v.active()?"LOCKOUT  "+time(v.seconds()):v.winner()==-2?"LOCKOUT  DRAW":"LOCKOUT  FINISHED";
+        String title=v.countdown()>0?"START IN "+v.countdown():v.solo()?(v.active()?"SOLO  ":"DONE  ")+time(v.seconds()):v.active()?"LOCKOUT  "+time(v.seconds()):v.winner()==-2?"LOCKOUT  DRAW":"LOCKOUT  FINISHED";
         g.drawString(mc.font,title,0,y,0xffdddddd,true);y+=12;
         for(int i=0;i<v.goals().size();i++)cell(g,v,i,(i%v.size())*HUD_PITCH,y+(i/v.size())*HUD_PITCH,HUD_TILE,hud);
         y+=v.size()*HUD_PITCH+2;
@@ -181,6 +181,8 @@ public final class ClientUI {
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){BoardPacket.clientView=null;PresetPacket.clientView=null;PresetPacket.pendingCopy=null;MatchFeedbackPacket.latest=null;ICONS.clear();MARKERS.clear();}
     @SubscribeEvent public static void clientTick(ClientTickEvent.Post e){
+        var mc=Minecraft.getInstance();var v=BoardPacket.clientView;
+        if(v!=null&&v.you()>=0&&v.countdown()>0&&(mc.screen instanceof SetupScreen||mc.screen instanceof InventoryScreen||mc.screen instanceof PauseScreen))mc.setScreen(null);
         String copy=PresetPacket.pendingCopy;if(copy!=null){PresetPacket.pendingCopy=null;Minecraft.getInstance().keyboardHandler.setClipboard(copy);}
     }
     /** Prevent Screen.render from drawing the vanilla dark/blur layer over custom text. */
@@ -191,14 +193,14 @@ public final class ClientUI {
     private static final class SetupScreen extends FlatScreen {
         private final Screen parent;
         private int boardSize=5, difficulty=2, mode=0;
-        private boolean initialized=false;
+        private boolean initialized=false, fresh=false;
         private final String[] modes={"Solo","Free-for-all","Teams"};
         private final String[] modeIds={"solo","ffa","teams"};
         private final String[] presets={"Easy","Quick","Normal","Long"};
         private final String[] presetIds={"easy","quick","normal","long"};
         private final int[] sizes={3,5,7,9};
         private final List<Button> choices=new ArrayList<>();
-        private Button start,stop,board,objectives;
+        private Button start,stop,board,objectives,freshButton;
         private long pendingUntil=0;
         SetupScreen(Screen parent){super("Lockout");this.parent=parent;}
         private int panelWidth(){return Math.min(360,width-12);}
@@ -216,13 +218,20 @@ public final class ClientUI {
                 var connection=Minecraft.getInstance().getConnection();mode=connection!=null&&connection.getOnlinePlayers().size()>1?1:0;initialized=true;}
             int l=left(),w=panelWidth(),t=top();
             addRenderableWidget(Button.builder(Component.literal("Back"),b->onClose()).bounds(l+w-45,t,43,20).build());
-            row(t+34,modes,i->mode=i);
-            row(t+68,new String[]{"3 x 3","5 x 5","7 x 7","9 x 9"},i->boardSize=sizes[i]);
-            row(t+102,presets,i->difficulty=i);
-            start=addRenderableWidget(Button.builder(Component.literal("Start match"),b->request("start")).bounds(l+2,t+140,w/2-4,22).build());
+            row(t+29,modes,i->mode=i);
+            row(t+59,new String[]{"3 x 3","5 x 5","7 x 7","9 x 9"},i->boardSize=sizes[i]);
+            row(t+89,presets,i->difficulty=i);
+            freshButton=addRenderableWidget(Button.builder(Component.literal("Fresh start: OFF"),b->fresh=!fresh).bounds(l+2,t+113,w-4,20).build());
+            start=addRenderableWidget(Button.builder(Component.literal("Start match"),b->startSelected()).bounds(l+2,t+140,w/2-4,22).build());
             stop=addRenderableWidget(Button.builder(Component.literal("Stop / clear"),b->request("stop")).bounds(l+w/2+2,t+140,w-w/2-4,22).build());
             board=addRenderableWidget(Button.builder(Component.literal("Current board"),b->Minecraft.getInstance().setScreen(new BoardScreen(this))).bounds(l+2,t+166,w/2-4,20).build());
             objectives=addRenderableWidget(Button.builder(Component.literal("All objectives"),b->Minecraft.getInstance().setScreen(new ObjectiveScreen(this,null))).bounds(l+w/2+2,t+166,w-w/2-4,20).build());
+        }
+        private void startSelected(){
+            if(!fresh){request("start");return;}
+            Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(yes->{
+                Minecraft.getInstance().setScreen(this);if(yes)request("fresh");
+            },Component.literal("Erase participant inventories?"),Component.literal("Fresh start permanently clears every participant's items and XP, then moves them to a new shared spawn.")));
         }
         private void request(String action){
             MatchFeedbackPacket.latest=null;
@@ -235,22 +244,23 @@ public final class ClientUI {
             int l=left(),w=panelWidth(),t=top();
             g.fill(0,0,width,height,0xff15191f);
             g.drawString(font,"LOCKOUT / Match setup",l+4,t+6,0xffffffff,true);
-            g.drawString(font,"Game mode",l+4,t+23,0xffb6c2d1,false);
-            g.drawString(font,"Board size",l+4,t+57,0xffb6c2d1,false);
-            g.drawString(font,"Difficulty",l+4,t+91,0xffb6c2d1,false);
+            g.drawString(font,"Game mode",l+4,t+18,0xffb6c2d1,false);
+            g.drawString(font,"Board size",l+4,t+48,0xffb6c2d1,false);
+            g.drawString(font,"Difficulty",l+4,t+78,0xffb6c2d1,false);
             var v=BoardPacket.clientView;
             var feedback=MatchFeedbackPacket.latest;
             if(feedback!=null)pendingUntil=0;
             boolean pending=System.currentTimeMillis()<pendingUntil;
             String info=mode==0?"Solo stopwatch / "+Rules.majority(boardSize*boardSize)+" objectives":mode==1?"All eligible players / free-for-all":"Vanilla scoreboard teams / 2 or more teams";
-            g.drawString(font,font.plainSubstrByWidth(info,w-8),l+4,t+126,0xffcbd5df,false);
-            String status=v==null?"No match running":(v.active()?"Running: ":"Finished: ")+(v.solo()?"Solo":"Multiplayer")+" / "+time(v.seconds());
+            
+            String status=v==null?(fresh?"Fresh spawn / inventory and XP reset":info):v.countdown()>0?"Starting in "+v.countdown():(v.active()?"Running: ":"Finished: ")+(v.solo()?"Solo":"Multiplayer")+" / "+time(v.seconds());
             if(!editable())status="Read only: host or operator required";
             g.drawString(font,font.plainSubstrByWidth(status,w-8),l+4,t+190,0xffcbd5df,false);
             String msg=pending?"Waiting for server...":feedback==null?"":feedback.message();
             if(!msg.isEmpty())g.drawWordWrap(font,Component.literal(msg),l+4,t+202,w-8,feedback!=null&&!feedback.success()?0xffff8b8b:0xff9bdfae);
             for(int i=0;i<choices.size();i++){Button b=choices.get(i);boolean selected=i<3?i==mode:i<7?sizes[i-3]==boardSize:i-7==difficulty;b.active=editable()&&!pending;
                 String label=i<3?modes[i]:i<7?sizes[i-3]+" x "+sizes[i-3]:presets[i-7];b.setMessage(Component.literal((selected?"> ":"")+label));}
+            freshButton.active=editable()&&!pending;freshButton.setMessage(Component.literal(fresh?"Fresh start: ON (clears items & XP)":"Fresh start: OFF (keep items & XP)"));
             start.active=editable()&&!pending&&(v==null||!v.active());
             stop.active=editable()&&!pending&&v!=null;board.active=v!=null;
             super.render(g,mx,my,partial);
@@ -274,7 +284,7 @@ public final class ClientUI {
         @Override public void render(GuiGraphics g,int mx,int my,float partial){
             g.fill(0,0,width,height,0xff101318);var v=BoardPacket.clientView;
             if(v==null){g.drawCenteredString(font,"No active board — use All objectives to edit the preset",width/2,height/2,0xffffffff);super.render(g,mx,my,partial);return;}
-            String title=v.solo()?(v.active()?"SOLO / ":"FINISHED / ")+time(v.seconds()):v.active()?"LOCKOUT / "+time(v.seconds()):v.winner()==-2?"DRAW":v.names().get(v.winner())+" WINS";
+            String title=v.countdown()>0?"START IN "+v.countdown():v.solo()?(v.active()?"SOLO / ":"FINISHED / ")+time(v.seconds()):v.active()?"LOCKOUT / "+time(v.seconds()):v.winner()==-2?"DRAW":v.names().get(v.winner())+" WINS";
             g.drawString(font,font.plainSubstrByWidth(title,Math.max(20,width-154)),6,10,0xffffffff,true);int s=tile(v),l=left(v),t=top();
             for(int i=0;i<v.goals().size();i++){int x=l+(i%v.size())*s,y=t+(i/v.size())*s;cell(g,v,i,x,y,s-1,false);if(i==selected)g.renderOutline(x,y,s-1,s-1,0xffffffff);}
             int bottom=t+s*v.size()+3; int cols=Math.min(4,v.names().size());

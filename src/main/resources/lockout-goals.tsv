@@ -358,7 +358,7 @@ kill	breeze	1	2	breeze_spawn_egg	Defeat Breeze	Receive kill credit for a breeze.
 kill	bogged	1	2	bogged_spawn_egg	Defeat Bogged	Receive kill credit for a bogged.
 mine	stone	10	0	stone	Mine 10 Stone	Personally break 10 blocks of stone during this match.
 mine	cobblestone	10	0	cobblestone	Mine 10 Cobblestone	Personally break 10 blocks of cobblestone during this match.
-mine	coal_ore	10	0	coal_ore	Mine 10 Coal Ore	Personally break 10 blocks of coal ore during this match.
+mine	coal_ore	10	0	coal_ore	Mine 10 Coal Ore	Personally break 10 blocks of coal ore during this match. The deepslate variant also counts.
 mine	oak_log	10	0	oak_log	Mine 10 Oak Log	Personally break 10 blocks of oak log during this match.
 mine	birch_log	10	0	birch_log	Mine 10 Birch Log	Personally break 10 blocks of birch log during this match.
 mine	spruce_log	10	0	spruce_log	Mine 10 Spruce Log	Personally break 10 blocks of spruce log during this match.
@@ -368,14 +368,14 @@ mine	sand	10	0	sand	Mine 10 Sand	Personally break 10 blocks of sand during this 
 mine	grass_block	10	0	grass_block	Mine 10 Grass Block	Personally break 10 blocks of grass block during this match.
 mine	clay	10	0	clay	Mine 10 Clay	Personally break 10 blocks of clay during this match.
 mine	netherrack	10	0	netherrack	Mine 10 Netherrack	Personally break 10 blocks of netherrack during this match.
-mine	iron_ore	1	1	iron_ore	Mine Iron Ore	Personally break one block of iron ore during this match.
-mine	copper_ore	1	1	copper_ore	Mine Copper Ore	Personally break one block of copper ore during this match.
-mine	gold_ore	1	1	gold_ore	Mine Gold Ore	Personally break one block of gold ore during this match.
-mine	redstone_ore	1	1	redstone_ore	Mine Redstone Ore	Personally break one block of redstone ore during this match.
-mine	lapis_ore	1	1	lapis_ore	Mine Lapis Ore	Personally break one block of lapis ore during this match.
-mine	diamond_ore	1	1	diamond_ore	Mine Diamond Ore	Personally break one block of diamond ore during this match.
+mine	iron_ore	1	1	iron_ore	Mine Iron Ore	Personally break one block of iron ore during this match. The deepslate variant also counts.
+mine	copper_ore	1	1	copper_ore	Mine Copper Ore	Personally break one block of copper ore during this match. The deepslate variant also counts.
+mine	gold_ore	1	1	gold_ore	Mine Gold Ore	Personally break one block of gold ore during this match. The deepslate variant also counts.
+mine	redstone_ore	1	1	redstone_ore	Mine Redstone Ore	Personally break one block of redstone ore during this match. The deepslate variant also counts.
+mine	lapis_ore	1	1	lapis_ore	Mine Lapis Ore	Personally break one block of lapis ore during this match. The deepslate variant also counts.
+mine	diamond_ore	1	1	diamond_ore	Mine Diamond Ore	Personally break one block of diamond ore during this match. The deepslate variant also counts.
 mine	deepslate_diamond_ore	1	1	deepslate_diamond_ore	Mine Deepslate Diamond Ore	Personally break one block of deepslate diamond ore during this match.
-mine	emerald_ore	1	1	emerald_ore	Mine Emerald Ore	Personally break one block of emerald ore during this match.
+mine	emerald_ore	1	1	emerald_ore	Mine Emerald Ore	Personally break one block of emerald ore during this match. The deepslate variant also counts.
 mine	deepslate_iron_ore	1	1	deepslate_iron_ore	Mine Deepslate Iron Ore	Personally break one block of deepslate iron ore during this match.
 mine	amethyst_block	1	1	amethyst_block	Mine Amethyst Block	Personally break one block of amethyst block during this match.
 mine	obsidian	1	1	obsidian	Mine Obsidian	Personally break one block of obsidian during this match.
@@ -443,42 +443,42 @@ custom	aviate_one_cm	100000	2	elytra	Glide 1 km	Travel 1,000 blocks using elytra
 custom	strider_one_cm	10000	1	warped_fungus_on_a_stick	Ride a strider	Travel 100 blocks on a strider.
 custom	clean_armor	1	1	leather_chestplate	Wash armor	Remove dye from leather armor in a cauldron.
 custom	clean_banner	1	1	white_banner	Wash a banner	Wash a banner in a cauldron.
-advancement	story/smelt_iron	1	0	iron_ingot	Acquire Hardware	Earn the vanilla advancement Acquire Hardware after the match starts.
-advancement	story/obtain_armor	1	0	iron_chestplate	Suit Up	Earn the vanilla advancement Suit Up after the match starts.
-advancement	story/lava_bucket	1	1	lava_bucket	Hot Stuff	Earn the vanilla advancement Hot Stuff after the match starts.
-advancement	story/deflect_arrow	1	1	shield	Not Today, Thank You	Earn the vanilla advancement Not Today, Thank You after the match starts.
-advancement	story/form_obsidian	1	1	obsidian	Ice Bucket Challenge	Earn the vanilla advancement Ice Bucket Challenge after the match starts.
-advancement	story/mine_diamond	1	1	diamond	Diamonds!	Earn the vanilla advancement Diamonds! after the match starts.
-advancement	story/enter_the_nether	1	1	obsidian	We Need to Go Deeper	Earn the vanilla advancement We Need to Go Deeper after the match starts.
-advancement	story/enchant_item	1	1	enchanting_table	Enchanter	Earn the vanilla advancement Enchanter after the match starts.
-advancement	story/follow_ender_eye	1	2	ender_eye	Eye Spy	Earn the vanilla advancement Eye Spy after the match starts.
-advancement	story/enter_the_end	1	2	end_portal_frame	The End?	Earn the vanilla advancement The End? after the match starts.
-advancement	adventure/shoot_arrow	1	0	bow	Take Aim	Earn the vanilla advancement Take Aim after the match starts.
-advancement	adventure/trade	1	0	emerald	What a Deal!	Earn the vanilla advancement What a Deal! after the match starts.
-advancement	adventure/ol_betsy	1	1	crossbow	Ol’ Betsy	Earn the vanilla advancement Ol’ Betsy after the match starts.
-advancement	adventure/voluntary_exile	1	1	white_banner	Voluntary Exile	Earn the vanilla advancement Voluntary Exile after the match starts.
-advancement	adventure/throw_trident	1	2	trident	A Throwaway Joke	Earn the vanilla advancement A Throwaway Joke after the match starts.
-advancement	adventure/totem_of_undying	1	2	totem_of_undying	Postmortal	Earn the vanilla advancement Postmortal after the match starts.
-advancement	adventure/lightning_rod_with_villager_no_fire	1	2	lightning_rod	Surge Protector	Earn the vanilla advancement Surge Protector after the match starts.
-advancement	adventure/fall_from_world_height	1	2	water_bucket	Caves & Cliffs	Earn the vanilla advancement Caves & Cliffs after the match starts.
-advancement	adventure/spyglass_at_parrot	1	1	spyglass	Is It a Bird?	Earn the vanilla advancement Is It a Bird? after the match starts.
-advancement	adventure/spyglass_at_ghast	1	2	spyglass	Is It a Balloon?	Earn the vanilla advancement Is It a Balloon? after the match starts.
-advancement	husbandry/tame_an_animal	1	0	bone	Best Friends Forever	Earn the vanilla advancement Best Friends Forever after the match starts.
-advancement	husbandry/fishy_business	1	0	fishing_rod	Fishy Business	Earn the vanilla advancement Fishy Business after the match starts.
-advancement	husbandry/plant_seed	1	0	wheat_seeds	A Seedy Place	Earn the vanilla advancement A Seedy Place after the match starts.
-advancement	husbandry/safely_harvest_honey	1	1	honey_bottle	Bee Our Guest	Earn the vanilla advancement Bee Our Guest after the match starts.
-advancement	husbandry/silk_touch_nest	1	2	bee_nest	Total Beelocation	Earn the vanilla advancement Total Beelocation after the match starts.
-advancement	husbandry/ride_a_boat_with_a_goat	1	1	oak_boat	Whatever Floats Your Goat!	Earn the vanilla advancement Whatever Floats Your Goat! after the match starts.
-advancement	husbandry/obtain_sniffer_egg	1	2	sniffer_egg	Smells Interesting	Earn the vanilla advancement Smells Interesting after the match starts.
-advancement	nether/return_to_sender	1	2	fire_charge	Return to Sender	Earn the vanilla advancement Return to Sender after the match starts.
-advancement	nether/obtain_blaze_rod	1	1	blaze_rod	Into Fire	Earn the vanilla advancement Into Fire after the match starts.
-advancement	nether/distract_piglin	1	1	gold_ingot	Oh Shiny	Earn the vanilla advancement Oh Shiny after the match starts.
-advancement	nether/ride_strider	1	1	warped_fungus_on_a_stick	This Boat Has Legs	Earn the vanilla advancement This Boat Has Legs after the match starts.
-advancement	nether/fast_travel	1	2	ender_pearl	Subspace Bubble	Earn the vanilla advancement Subspace Bubble after the match starts.
-advancement	nether/create_beacon	1	2	beacon	Bring Home the Beacon	Earn the vanilla advancement Bring Home the Beacon after the match starts.
-advancement	end/kill_dragon	1	2	dragon_head	Free the End	Earn the vanilla advancement Free the End after the match starts.
-advancement	end/enter_end_gateway	1	2	ender_pearl	Remote Getaway	Earn the vanilla advancement Remote Getaway after the match starts.
-advancement	end/find_end_city	1	2	purpur_block	The City at the End of the Game	Earn the vanilla advancement The City at the End of the Game after the match starts.
+advancement	story/smelt_iron	1	0	iron_ingot	Acquire Hardware	Get an iron ingot, for example by smelting raw iron in a furnace.
+advancement	story/obtain_armor	1	0	iron_chestplate	Suit Up	Obtain any piece of iron armor.
+advancement	story/lava_bucket	1	1	lava_bucket	Hot Stuff	Fill an empty bucket with lava from a source block.
+advancement	story/deflect_arrow	1	1	shield	Not Today, Thank You	Raise a shield to block an incoming projectile.
+advancement	story/form_obsidian	1	1	obsidian	Ice Bucket Challenge	Obtain a block of obsidian.
+advancement	story/mine_diamond	1	1	diamond	Diamonds!	Obtain a diamond in your inventory.
+advancement	story/enter_the_nether	1	1	obsidian	We Need to Go Deeper	Travel through a Nether portal into the Nether.
+advancement	story/enchant_item	1	1	enchanting_table	Enchanter	Enchant an item using an enchanting table.
+advancement	story/follow_ender_eye	1	2	ender_eye	Eye Spy	Enter a stronghold; use thrown Eyes of Ender to locate one.
+advancement	story/enter_the_end	1	2	end_portal_frame	The End?	Activate an End portal and enter the End.
+advancement	adventure/shoot_arrow	1	0	bow	Take Aim	Hit a living entity with an arrow fired from a bow or crossbow.
+advancement	adventure/trade	1	0	emerald	What a Deal!	Complete a trade with a villager or wandering trader.
+advancement	adventure/ol_betsy	1	1	crossbow	Ol’ Betsy	Fire a loaded crossbow.
+advancement	adventure/voluntary_exile	1	1	white_banner	Voluntary Exile	Kill a raid captain carrying an ominous banner outside a raid.
+advancement	adventure/throw_trident	1	2	trident	A Throwaway Joke	Hit an entity with a thrown trident.
+advancement	adventure/totem_of_undying	1	2	totem_of_undying	Postmortal	Take fatal damage while holding a Totem of Undying so it saves you.
+advancement	adventure/lightning_rod_with_villager_no_fire	1	2	lightning_rod	Surge Protector	Use a lightning rod to divert lightning near a villager without starting a fire or harming the villager.
+advancement	adventure/fall_from_world_height	1	2	water_bucket	Caves & Cliffs	Fall from near the Overworld build ceiling to below Y=-59 and survive.
+advancement	adventure/spyglass_at_parrot	1	1	spyglass	Is It a Bird?	Look directly at a parrot through a spyglass.
+advancement	adventure/spyglass_at_ghast	1	2	spyglass	Is It a Balloon?	Look directly at a ghast through a spyglass.
+advancement	husbandry/tame_an_animal	1	0	bone	Best Friends Forever	Tame an animal, such as a wolf with bones or a cat with raw fish.
+advancement	husbandry/fishy_business	1	0	fishing_rod	Fishy Business	Catch a fish using a fishing rod.
+advancement	husbandry/plant_seed	1	0	wheat_seeds	A Seedy Place	Plant a crop seed in farmland or an appropriate planting block.
+advancement	husbandry/safely_harvest_honey	1	1	honey_bottle	Bee Our Guest	Collect honey with a glass bottle from a full hive or nest with a lit campfire below it.
+advancement	husbandry/silk_touch_nest	1	2	bee_nest	Total Beelocation	Break a bee nest containing three bees using a Silk Touch tool.
+advancement	husbandry/ride_a_boat_with_a_goat	1	1	oak_boat	Whatever Floats Your Goat!	Ride in a boat while a goat is its other passenger.
+advancement	husbandry/obtain_sniffer_egg	1	2	sniffer_egg	Smells Interesting	Obtain a sniffer egg, commonly by brushing suspicious sand in warm ocean ruins.
+advancement	nether/return_to_sender	1	2	fire_charge	Return to Sender	Kill a ghast by hitting its fireball back at it.
+advancement	nether/obtain_blaze_rod	1	1	blaze_rod	Into Fire	Obtain a blaze rod, normally by killing a blaze in a Nether fortress.
+advancement	nether/distract_piglin	1	1	gold_ingot	Oh Shiny	Give an aggressive piglin a gold item to distract it.
+advancement	nether/ride_strider	1	1	warped_fungus_on_a_stick	This Boat Has Legs	Ride a saddled strider and steer it with warped fungus on a stick.
+advancement	nether/fast_travel	1	2	ender_pearl	Subspace Bubble	Enter and exit the Nether at portals separated by at least 7,000 horizontal blocks in the Overworld.
+advancement	nether/create_beacon	1	2	beacon	Bring Home the Beacon	Place and activate a beacon on a valid mineral-block pyramid.
+advancement	end/kill_dragon	1	2	dragon_head	Free the End	Kill the Ender Dragon.
+advancement	end/enter_end_gateway	1	2	ender_pearl	Remote Getaway	Travel through an End gateway, for example by throwing an ender pearl into it.
+advancement	end/find_end_city	1	2	purpur_block	The City at the End of the Game	Enter an End city on the outer End islands.
 dimension	nether	1	1	netherrack	Enter the Nether	Enter the Nether dimension.
 dimension	end	1	2	end_stone	Enter the End	Enter the End dimension.
 state	high	200	1	scaffolding	Reach Y 200	Stand at Y level 200 or higher in the Overworld.

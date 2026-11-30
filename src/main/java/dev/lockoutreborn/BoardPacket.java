@@ -13,7 +13,7 @@ public record BoardPacket(String json) implements CustomPacketPayload {
         public void encode(RegistryFriendlyByteBuf b, BoardPacket p) { b.writeUtf(p.json,131072); }
     };
     private static final Gson GSON = new Gson();
-    public record View(int size, List<Goal> goals, int[] owners, List<String> names, int[] scores, int you, int winner, boolean active, int seconds, boolean solo) {}
+    public record View(int size, List<Goal> goals, int[] owners, List<String> names, int[] scores, int you, int winner, boolean active, int seconds, boolean solo, int countdown) {}
     public static volatile View clientView;
     public static BoardPacket of(View v) { return new BoardPacket(GSON.toJson(v)); }
     public void accept() { clientView=GSON.fromJson(json,View.class); }

@@ -7,6 +7,20 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -63,26 +77,37 @@ public final class Lockout {
     private static final class Match {
         final List<Goal> goals; final int size; final List<String> names; final Map<UUID,Integer> sides;
         final Map<UUID,int[]> baseline=new HashMap<>(); final int[] owners,scores;
-        int winner=-1, ticks=0; boolean active=true;
+        int winner=-1, ticks=0, countdown=60; boolean active=true;
+        final Map<UUID,int[]> eventProgress=new HashMap<>();
+        final Map<UUID,Vec3> anchors=new HashMap<>();
+        final List<PendingBreak> pendingBreaks=new ArrayList<>();
+        BlockPos freshSpawn;
+        int countSeconds(){return (countdown+19)/20;}
         final boolean solo; Stopwatch timer;
-        int seconds(){return timer.seconds();}
-        void finish(){timer.finish();active=false;}
+        int seconds(){return timer==null?0:timer.seconds();}
+        void finish(){if(timer!=null)timer.finish();active=false;}
         Match(List<Goal> g,int size,List<String> n,Map<UUID,Integer> s,boolean solo) {
             this.solo=solo;goals=g;this.size=size;names=List.copyOf(n);sides=Map.copyOf(s); owners=new int[g.size()];Arrays.fill(owners,-1);scores=new int[n.size()];
         }
     }
+    private record PendingBreak(ServerPlayer player,ServerLevel level,BlockPos pos,ResourceLocation block){}
     public Lockout(IEventBus bus) {
         bus.addListener(this::network);
         NeoForge.EVENT_BUS.addListener(this::commands);
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::serverTick);
         NeoForge.EVENT_BUS.addListener(this::advancement);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::broken);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::killed);
+        NeoForge.EVENT_BUS.addListener(this::rightClickBlock);
+        NeoForge.EVENT_BUS.addListener(this::rightClickItem);
+        NeoForge.EVENT_BUS.addListener(this::attack);
         NeoForge.EVENT_BUS.addListener(this::login);
         NeoForge.EVENT_BUS.addListener(this::stopped);
         NeoForge.EVENT_BUS.addListener(this::starting);
     }
     private void network(RegisterPayloadHandlersEvent e) {
-        var r=e.registrar("3");
+        var r=e.registrar("4");
         r.playToClient(BoardPacket.TYPE,BoardPacket.CODEC,(packet,context)->packet.accept());
         r.playToClient(MatchFeedbackPacket.TYPE,MatchFeedbackPacket.CODEC,(packet,context)->packet.accept());
         r.playToServer(MatchActionPacket.TYPE,MatchActionPacket.CODEC,(packet,context)->context.enqueueWork(()->{
@@ -131,25 +156,29 @@ public final class Lockout {
         if(packet.action().equals("stop")){
             match=null;sync(s.getServer());PacketDistributor.sendToPlayer(p,new MatchFeedbackPacket("Match cleared.",true));return;
         }
-        if(!packet.action().equals("start")){error(s,"Unknown match action.");return;}
+        if(!packet.action().equals("start")&&!packet.action().equals("fresh")){error(s,"Unknown match action.");return;}
         if(match!=null&&match.active){error(s,"Stop the current match first.");return;}
         if(!List.of(3,5,7,9).contains(packet.size())||!List.of("easy","quick","normal","long").contains(packet.difficulty())||!List.of("solo","ffa","teams").contains(packet.mode())){error(s,"Invalid match settings.");return;}
         var previous=settings;
         settings=settings.size(packet.size()).difficulty(packet.difficulty());
         boolean solo=packet.mode().equals("solo");
-        int result=start(s,solo?List.of(p):s.getServer().getPlayerList().getPlayers(),packet.mode().equals("teams"),solo);
+        int result=start(s,solo?List.of(p):s.getServer().getPlayerList().getPlayers(),packet.mode().equals("teams"),solo,packet.action().equals("fresh"));
         if(result==0){settings=previous;sendPreset(p,false);return;}
         if(!save(s.getServer(),settings))error(s,"Match started, but the preset could not be saved.");
     }
     private int start(CommandSourceStack s, Collection<ServerPlayer> players, boolean teams,boolean allowSolo) {
-        try{return startChecked(s,players,teams,allowSolo);}
+        return start(s,players,teams,allowSolo,false);
+    }
+    private int start(CommandSourceStack s, Collection<ServerPlayer> players, boolean teams,boolean allowSolo,boolean fresh) {
+        try{return startChecked(s,players,teams,allowSolo,fresh);}
         catch(RuntimeException ex){LOG.error("Lockout match start failed",ex);return error(s,"Could not start Lockout: "+ex.getClass().getSimpleName()+(ex.getMessage()==null?"":": "+ex.getMessage()));}
     }
-    private int startChecked(CommandSourceStack s, Collection<ServerPlayer> players, boolean teams,boolean allowSolo) {
+    private int startChecked(CommandSourceStack s, Collection<ServerPlayer> players, boolean teams,boolean allowSolo,boolean fresh) {
         if(match!=null && match.active)return error(s,"A match is running. Use /lockout stop first.");
         MinecraftServer server=s.getServer();Map<String,Integer> groups=new LinkedHashMap<>();Map<UUID,Integer> sides=new LinkedHashMap<>();
         List<ServerPlayer> participants=new ArrayList<>();
         for(ServerPlayer p:players){
+            if(!p.isAlive())continue;
             if(p.isSpectator()||(p.isCreative()&&!(allowSolo&&players.size()==1)))continue;
             if(teams && p.getTeam()==null)continue;
             String name=teams?p.getTeam().getName():p.getGameProfile().getName();
@@ -168,8 +197,88 @@ public final class Lockout {
         List<Goal> board;
         try{board=Rules.board(available,size,new Random().nextLong(),preset);}catch(IllegalArgumentException ex){return error(s,ex.getMessage());}
         Match next=new Match(board,size,new ArrayList<>(groups.keySet()),sides,solo);
-        for(ServerPlayer p:participants){int[] base=new int[board.size()];for(int i=0;i<base.length;i++)base[i]=stat(p,board.get(i));next.baseline.put(p.getUUID(),base);}
-        next.timer=new Stopwatch();match=next;try{sync(server);}catch(RuntimeException ex){match=null;throw ex;}if(s.getEntity() instanceof ServerPlayer p)PacketDistributor.sendToPlayer(p,new MatchFeedbackPacket("Match started! Open Current board to inspect objectives.",true));announce(server,(solo?"Solo time trial started! ":"Lockout started! ")+size+"x"+size+" / "+preset+" / "+Rules.majority(size*size)+" for a majority.");return 1;
+        for(ServerPlayer p:participants){
+            next.baseline.put(p.getUUID(),new int[board.size()]);
+            next.eventProgress.put(p.getUUID(),new int[board.size()]);
+        }
+        if(fresh){
+            BlockPos spawn=findSpawn(server.overworld());
+            if(spawn==null)return error(s,"No safe random surface spawn found. No player inventory was changed.");
+            next.freshSpawn=spawn;
+            for(ServerPlayer p:participants)resetPlayer(p,server.overworld(),spawn);
+        }
+        for(ServerPlayer p:participants)next.anchors.put(p.getUUID(),p.position());
+        match=next;
+        try{sync(server);}catch(RuntimeException ex){match=null;throw ex;}
+        signal(server,"3",false);
+        if(s.getEntity() instanceof ServerPlayer p)PacketDistributor.sendToPlayer(p,new MatchFeedbackPacket("Match ready! Countdown started.",true));
+        announce(server,(fresh?"Fresh start / ":"")+(solo?"Solo time trial":"Lockout")+" / "+size+"x"+size+" / "+preset+" / "+Rules.majority(size*size)+" for a majority.");
+        return 1;
+    }
+    private BlockPos findSpawn(ServerLevel level){
+        var border=level.getWorldBorder();Random rng=new Random();
+        BlockPos origin=level.getSharedSpawnPos();
+        for(int i=0;i<24;i++){
+            double angle=rng.nextDouble()*Math.PI*2,dist=2000+rng.nextDouble()*8000;
+            int x=(int)Math.floor(origin.getX()+Math.cos(angle)*dist),z=(int)Math.floor(origin.getZ()+Math.sin(angle)*dist);
+            if(!border.isWithinBounds(new BlockPos(x,level.getMinBuildHeight(),z)))continue;
+            int y=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z);
+            BlockPos pos=new BlockPos(x,y,z);
+            if(y<=level.getMinBuildHeight()||y+1>=level.getMaxBuildHeight())continue;
+            var ground=level.getBlockState(pos.below());
+            if(!ground.isFaceSturdy(level,pos.below(),net.minecraft.core.Direction.UP)||!ground.getFluidState().isEmpty()
+                ||ground.is(Blocks.MAGMA_BLOCK)||ground.is(Blocks.CACTUS)||ground.is(Blocks.CAMPFIRE)||ground.is(Blocks.SOUL_CAMPFIRE)||ground.is(Blocks.POWDER_SNOW))continue;
+            if(!level.getBlockState(pos).isAir()||!level.getBlockState(pos.above()).isAir())continue;
+            return pos;
+        }
+        return null;
+    }
+    private void resetPlayer(ServerPlayer p,ServerLevel level,BlockPos spawn){
+        p.closeContainer();p.stopRiding();
+        p.getInventory().clearContent();p.inventoryMenu.setCarried(ItemStack.EMPTY);
+        p.setExperiencePoints(0);p.setExperienceLevels(0);p.totalExperience=0;
+        p.removeAllEffects();p.setHealth(p.getMaxHealth());
+        p.getFoodData().setFoodLevel(20);p.getFoodData().setSaturation(5);
+        p.clearFire();p.fallDistance=0;
+        p.teleportTo(level,spawn.getX()+0.5,spawn.getY(),spawn.getZ()+0.5,0,0);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.setRespawnPosition(Level.OVERWORLD,spawn,0,true,false);
+        p.inventoryMenu.broadcastChanges();
+    }
+    private boolean counting(ServerPlayer p){return match!=null&&match.active&&match.countdown>0&&match.sides.containsKey(p.getUUID());}
+    private void signal(MinecraftServer server,String text,boolean go){
+        for(ServerPlayer p:server.getPlayerList().getPlayers()){
+            if(!match.sides.containsKey(p.getUUID()))continue;
+            p.connection.send(new ClientboundSetTitlesAnimationPacket(0,go?25:18,go?10:0));
+            p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(text).withStyle(go?net.minecraft.ChatFormatting.GREEN:net.minecraft.ChatFormatting.GOLD)));
+            p.playNotifySound(go?SoundEvents.NOTE_BLOCK_BELL.value():SoundEvents.NOTE_BLOCK_HAT.value(),SoundSource.MASTER,0.9f,go?1.3f:0.85f);
+        }
+    }
+    private void rightClickBlock(PlayerInteractEvent.RightClickBlock e){if(e.getEntity() instanceof ServerPlayer p&&counting(p))e.setCanceled(true);}
+    private void rightClickItem(PlayerInteractEvent.RightClickItem e){if(e.getEntity() instanceof ServerPlayer p&&counting(p))e.setCanceled(true);}
+    private void attack(AttackEntityEvent e){if(e.getEntity() instanceof ServerPlayer p&&counting(p))e.setCanceled(true);}
+    private void broken(BlockEvent.BreakEvent e){
+        if(!(e.getPlayer() instanceof ServerPlayer p))return;
+        if(counting(p)){e.setCanceled(true);return;}
+        if(!eligible(p)||e.isCanceled()||!(e.getLevel() instanceof ServerLevel level))return;
+        ResourceLocation block=BuiltInRegistries.BLOCK.getKey(e.getState().getBlock());
+        if(match.goals.stream().noneMatch(g->g.kind().equals("mine")&&Rules.miningMatches(g.target(),block.toString())))return;
+        match.pendingBreaks.add(new PendingBreak(p,level,e.getPos().immutable(),block));
+    }
+    private void killed(LivingDeathEvent e){
+        if(e.isCanceled()||!(e.getSource().getEntity() instanceof ServerPlayer p)||!eligible(p))return;
+        ResourceLocation mob=BuiltInRegistries.ENTITY_TYPE.getKey(e.getEntity().getType());
+        eventProgress(p,"kill",mob);
+    }
+    private void eventProgress(ServerPlayer p,String kind,ResourceLocation target){
+        if(!eligible(p))return;
+        int[] progress=match.eventProgress.get(p.getUUID());if(progress==null)return;
+        for(int i=0;i<match.goals.size()&&match.active;i++){
+            Goal g=match.goals.get(i);
+            if(match.owners[i]>=0||!g.kind().equals(kind))continue;
+            if(kind.equals("mine")?!Rules.miningMatches(g.target(),target.toString()):!id(g.target()).equals(target))continue;
+            if(++progress[i]>=g.amount())claim(p,i);
+        }
     }
     private static ResourceLocation id(String s){return ResourceLocation.withDefaultNamespace(s);}
     private boolean valid(Goal g,MinecraftServer server,List<ServerPlayer> players){
@@ -188,8 +297,7 @@ public final class Lockout {
         ResourceLocation t=id(g.target());var stats=p.getStats();
         return switch(g.kind()){
             case "craft"->stats.getValue(Stats.ITEM_CRAFTED.get(BuiltInRegistries.ITEM.get(t)));
-            case "mine"->stats.getValue(Stats.BLOCK_MINED.get(BuiltInRegistries.BLOCK.get(t)));
-            case "kill"->stats.getValue(Stats.ENTITY_KILLED.get(BuiltInRegistries.ENTITY_TYPE.get(t)));
+            case "mine","kill"->0;
             case "custom"->stats.getValue(Stats.CUSTOM.get(BuiltInRegistries.CUSTOM_STAT.get(t)));
             default->0;
         };
@@ -198,7 +306,8 @@ public final class Lockout {
     private boolean met(ServerPlayer p,Goal g,int base){
         return switch(g.kind()){
             case "hold"->count(p,g)>=g.amount();
-            case "craft","mine","kill","custom"->(long)stat(p,g)-base>=g.amount();
+            case "craft","custom"->(long)stat(p,g)-base>=g.amount();
+            case "mine","kill"->false;
             case "biome"->p.level().getBiome(p.blockPosition()).is(ResourceKey.create(Registries.BIOME,id(g.target())));
             case "dimension"->p.level().dimension().equals(g.target().equals("nether")?Level.NETHER:Level.END);
             case "state"->switch(g.target()){
@@ -209,9 +318,18 @@ public final class Lockout {
             default->false;
         };
     }
-    private boolean eligible(ServerPlayer p){return match!=null&&match.active&&match.sides.containsKey(p.getUUID())&&(match.solo||!p.isCreative())&&!p.isSpectator()&&p.isAlive();}
+    private boolean eligible(ServerPlayer p){return match!=null&&match.active&&match.countdown==0&&match.sides.containsKey(p.getUUID())&&(match.solo||!p.isCreative())&&!p.isSpectator()&&p.isAlive();}
     private void tick(PlayerTickEvent.Post e){
-        if(!(e.getEntity() instanceof ServerPlayer p)||!eligible(p))return;
+        if(!(e.getEntity() instanceof ServerPlayer p))return;
+        if(counting(p)){
+            Vec3 anchor=match.anchors.get(p.getUUID());
+            if(anchor!=null&&match.freshSpawn!=null){
+                if(p.position().distanceToSqr(anchor)>0.0025)p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
+                p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
+            }
+            return;
+        }
+        if(!eligible(p))return;
         int[] base=match.baseline.get(p.getUUID());if(base==null)return;
         for(int i=0;i<match.goals.size()&&match.active;i++)if(match.owners[i]<0&&met(p,match.goals.get(i),base[i]))claim(p,i);
     }
@@ -230,14 +348,37 @@ public final class Lockout {
         if(match.winner!=-1){match.finish();announce(server,match.solo?"Solo trial complete! "+match.scores[0]+" objectives in "+formatTime(match.seconds()):match.winner==-2?"Lockout ended in a draw!":match.names.get(match.winner)+" wins Lockout!");}
         sync(server);
     }
-    private void serverTick(ServerTickEvent.Post e){if(match!=null&&match.active&&++match.ticks%20==0)sync(e.getServer());}
+    private void serverTick(ServerTickEvent.Post e){
+        if(match==null||!match.active)return;
+        MinecraftServer server=e.getServer();
+        if(match.countdown>0){
+            match.countdown--;
+            if(match.countdown==40||match.countdown==20){signal(server,Integer.toString(match.countSeconds()),false);sync(server);}
+            if(match.countdown==0){
+                for(ServerPlayer p:server.getPlayerList().getPlayers()){
+                    int[] base=match.baseline.get(p.getUUID());if(base==null)continue;
+                    for(int i=0;i<base.length;i++)base[i]=stat(p,match.goals.get(i));
+                }
+                match.timer=new Stopwatch();signal(server,"GO!",true);sync(server);
+            }
+            return;
+        }
+        if(!match.pendingBreaks.isEmpty()){
+            var pending=List.copyOf(match.pendingBreaks);match.pendingBreaks.clear();
+            for(PendingBreak b:pending){
+                if(!match.active)break;
+                if(!BuiltInRegistries.BLOCK.getKey(b.level().getBlockState(b.pos()).getBlock()).equals(b.block()))eventProgress(b.player(),"mine",b.block());
+            }
+        }
+        if(match.active&&++match.ticks%20==0)sync(server);
+    }
     private void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p){send(p);sendPreset(p,false);}}
     private void stopped(ServerStoppedEvent e){match=null;settings=Presets.defaults();}
     private static String formatTime(int s){return String.format(Locale.ROOT,"%02d:%02d",s/60,s%60);}
     private void announce(MinecraftServer server,String text){server.getPlayerList().broadcastSystemMessage(Component.literal("[Lockout] "+text),false);}
     private void sync(MinecraftServer server){for(ServerPlayer p:server.getPlayerList().getPlayers())send(p);}
     private void send(ServerPlayer p){
-        BoardPacket.View v=match==null?null:new BoardPacket.View(match.size,match.goals,match.owners,match.names,match.scores,match.sides.getOrDefault(p.getUUID(),-1),match.winner,match.active,match.seconds(),match.solo);
+        BoardPacket.View v=match==null?null:new BoardPacket.View(match.size,match.goals,match.owners,match.names,match.scores,match.sides.getOrDefault(p.getUUID(),-1),match.winner,match.active,match.seconds(),match.solo,match.countSeconds());
         PacketDistributor.sendToPlayer(p,BoardPacket.of(v));
     }
 }
