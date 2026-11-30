@@ -52,16 +52,90 @@ public final class ClientUI {
     private static String time(int s){return String.format(Locale.ROOT,"%02d:%02d",s/60,s%60);}
     @SubscribeEvent public static void inventory(ScreenEvent.Init.Post e){
         if(e.getScreen() instanceof InventoryScreen parent && PresetPacket.clientView!=null){
-            e.addListener(Button.builder(Component.literal("Lockout v"),b->Minecraft.getInstance().setScreen(new BoardScreen(parent))).bounds(5,5,82,20).build());
+            e.addListener(Button.builder(Component.literal("Lockout"),b->Minecraft.getInstance().setScreen(new SetupScreen(parent))).bounds(5,5,82,20).build());
         }
     }
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){BoardPacket.clientView=null;PresetPacket.clientView=null;PresetPacket.pendingCopy=null;ICONS.clear();}
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){BoardPacket.clientView=null;PresetPacket.clientView=null;PresetPacket.pendingCopy=null;MatchFeedbackPacket.latest=null;ICONS.clear();}
     @SubscribeEvent public static void clientTick(ClientTickEvent.Post e){
         String copy=PresetPacket.pendingCopy;if(copy!=null){PresetPacket.pendingCopy=null;Minecraft.getInstance().keyboardHandler.setClipboard(copy);}
     }
-    private static final class BoardScreen extends Screen {
+    /** Prevent Screen.render from drawing the vanilla dark/blur layer over custom text. */
+    private abstract static class FlatScreen extends Screen {
+        FlatScreen(String title){super(Component.literal(title));}
+        @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial){}
+    }
+    private static final class SetupScreen extends FlatScreen {
+        private final Screen parent;
+        private int boardSize=5, difficulty=2, mode=0;
+        private boolean initialized=false;
+        private final String[] modes={"Solo","Free-for-all","Teams"};
+        private final String[] modeIds={"solo","ffa","teams"};
+        private final String[] presets={"Easy","Quick","Normal","Long"};
+        private final String[] presetIds={"easy","quick","normal","long"};
+        private final int[] sizes={3,5,7,9};
+        private final List<Button> choices=new ArrayList<>();
+        private Button start,stop,board,objectives;
+        private long pendingUntil=0;
+        SetupScreen(Screen parent){super("Lockout");this.parent=parent;}
+        private int panelWidth(){return Math.min(360,width-12);}
+        private int left(){return (width-panelWidth())/2;}
+        private int top(){return Math.max(2,(height-226)/2);}
+        private boolean editable(){var v=PresetPacket.clientView;return v!=null&&v.editable();}
+        private void row(int y,String[] labels,java.util.function.IntConsumer select){
+            int l=left(),w=panelWidth();
+            for(int i=0;i<labels.length;i++){final int idx=i;int x=l+i*w/labels.length;int end=l+(i+1)*w/labels.length;
+                choices.add(addRenderableWidget(Button.builder(Component.literal(labels[i]),b->select.accept(idx)).bounds(x+2,y,end-x-4,20).build()));}
+        }
+        @Override protected void init(){
+            choices.clear();
+            if(!initialized){var p=PresetPacket.clientView;if(p!=null){boardSize=p.data().size();int d=Arrays.asList(presetIds).indexOf(p.data().difficulty());difficulty=d<0?2:d;}
+                var connection=Minecraft.getInstance().getConnection();mode=connection!=null&&connection.getOnlinePlayers().size()>1?1:0;initialized=true;}
+            int l=left(),w=panelWidth(),t=top();
+            addRenderableWidget(Button.builder(Component.literal("Back"),b->onClose()).bounds(l+w-45,t,43,20).build());
+            row(t+34,modes,i->mode=i);
+            row(t+68,new String[]{"3 x 3","5 x 5","7 x 7","9 x 9"},i->boardSize=sizes[i]);
+            row(t+102,presets,i->difficulty=i);
+            start=addRenderableWidget(Button.builder(Component.literal("Start match"),b->request("start")).bounds(l+2,t+140,w/2-4,22).build());
+            stop=addRenderableWidget(Button.builder(Component.literal("Stop / clear"),b->request("stop")).bounds(l+w/2+2,t+140,w-w/2-4,22).build());
+            board=addRenderableWidget(Button.builder(Component.literal("Current board"),b->Minecraft.getInstance().setScreen(new BoardScreen(this))).bounds(l+2,t+166,w/2-4,20).build());
+            objectives=addRenderableWidget(Button.builder(Component.literal("All objectives"),b->Minecraft.getInstance().setScreen(new ObjectiveScreen(this,null))).bounds(l+w/2+2,t+166,w-w/2-4,20).build());
+        }
+        private void request(String action){
+            MatchFeedbackPacket.latest=null;
+            pendingUntil=System.currentTimeMillis()+4000;
+            PacketDistributor.sendToServer(new MatchActionPacket(action,modeIds[mode],boardSize,presetIds[difficulty]));
+        }
+        @Override public boolean isPauseScreen(){return false;}
+        @Override public void onClose(){Minecraft.getInstance().setScreen(parent);}
+        @Override public void render(GuiGraphics g,int mx,int my,float partial){
+            int l=left(),w=panelWidth(),t=top();
+            g.fill(0,0,width,height,0xff15191f);
+            g.drawString(font,"LOCKOUT / Match setup",l+4,t+6,0xffffffff,true);
+            g.drawString(font,"Game mode",l+4,t+23,0xffb6c2d1,false);
+            g.drawString(font,"Board size",l+4,t+57,0xffb6c2d1,false);
+            g.drawString(font,"Difficulty",l+4,t+91,0xffb6c2d1,false);
+            var v=BoardPacket.clientView;
+            var feedback=MatchFeedbackPacket.latest;
+            if(feedback!=null)pendingUntil=0;
+            boolean pending=System.currentTimeMillis()<pendingUntil;
+            String info=mode==0?"Solo stopwatch / "+Rules.majority(boardSize*boardSize)+" objectives":mode==1?"All eligible players / free-for-all":"Vanilla scoreboard teams / 2 or more teams";
+            g.drawString(font,font.plainSubstrByWidth(info,w-8),l+4,t+126,0xffcbd5df,false);
+            String status=v==null?"No match running":(v.active()?"Running: ":"Finished: ")+(v.solo()?"Solo":"Multiplayer")+" / "+time(v.seconds());
+            if(!editable())status="Read only: host or operator required";
+            g.drawString(font,font.plainSubstrByWidth(status,w-8),l+4,t+190,0xffcbd5df,false);
+            String msg=pending?"Waiting for server...":feedback==null?"":feedback.message();
+            if(!msg.isEmpty())g.drawWordWrap(font,Component.literal(msg),l+4,t+202,w-8,feedback!=null&&!feedback.success()?0xffff8b8b:0xff9bdfae);
+            for(int i=0;i<choices.size();i++){Button b=choices.get(i);boolean selected=i<3?i==mode:i<7?sizes[i-3]==boardSize:i-7==difficulty;b.active=editable()&&!pending;
+                String label=i<3?modes[i]:i<7?sizes[i-3]+" x "+sizes[i-3]:presets[i-7];b.setMessage(Component.literal((selected?"> ":"")+label));}
+            start.active=editable()&&!pending&&(v==null||!v.active());
+            stop.active=editable()&&!pending&&v!=null;board.active=v!=null;
+            super.render(g,mx,my,partial);
+            for(int i=0;i<choices.size();i++){Button b=choices.get(i);boolean selected=i<3?i==mode:i<7?sizes[i-3]==boardSize:i-7==difficulty;if(selected)g.renderOutline(b.getX(),b.getY(),b.getWidth(),b.getHeight(),0xff78b9ff);}
+        }
+    }
+    private static final class BoardScreen extends FlatScreen {
         private final Screen parent; private int selected=-1;
-        BoardScreen(Screen parent){super(Component.literal("Lockout Board"));this.parent=parent;}
+        BoardScreen(Screen parent){super("Lockout Board");this.parent=parent;}
         private int tile(BoardPacket.View v){return Math.max(18,Math.min(35,Math.min((width-30)/v.size(),(height-87)/v.size())));}
         private int left(BoardPacket.View v){return (width-tile(v)*v.size())/2;}
         private int top(){return 30;}
@@ -74,7 +148,7 @@ public final class ClientUI {
         @Override public void onClose(){Minecraft.getInstance().setScreen(parent);}
         @Override public boolean mouseClicked(double x,double y,int button){var v=BoardPacket.clientView;if(v!=null&&button==0){int i=at(v,x,y);if(i>=0){selected=i;return true;}}return super.mouseClicked(x,y,button);}
         @Override public void render(GuiGraphics g,int mx,int my,float partial){
-            g.fill(0,0,width,height,0xe0101318);var v=BoardPacket.clientView;
+            g.fill(0,0,width,height,0xff101318);var v=BoardPacket.clientView;
             if(v==null){g.drawCenteredString(font,"No active board — use All objectives to edit the preset",width/2,height/2,0xffffffff);super.render(g,mx,my,partial);return;}
             String title=v.solo()?(v.active()?"SOLO / ":"FINISHED / ")+time(v.seconds()):v.active()?"LOCKOUT / "+time(v.seconds()):v.winner()==-2?"DRAW":v.names().get(v.winner())+" WINS";
             g.drawString(font,font.plainSubstrByWidth(title,Math.max(20,width-154)),6,10,0xffffffff,true);int s=tile(v),l=left(v),t=top();
@@ -88,12 +162,13 @@ public final class ClientUI {
                 g.drawString(font,goal.title()+" / "+List.of("Easy","Medium","Hard").get(goal.difficulty()),6,detail,0xffffffff,true);
                 g.drawWordWrap(font,Component.literal(goal.description()),6,detail+11,width-12,0xffdddddd);
                 String state=owner<0?"Unclaimed":"Claimed by "+v.names().get(owner);g.drawString(font,state,6,height-12,color(owner),true);
-                if(hover>=0){g.renderTooltip(font,List.of(Component.literal(goal.title()),Component.literal(state)),Optional.empty(),mx,my);}
+                
             }else g.drawString(font,"Hover or click a square to inspect its objective.",6,detail,0xffcccccc,true);
             super.render(g,mx,my,partial);
+            if(hover>=0){Goal goal=v.goals().get(hover);int owner=v.owners()[hover];g.renderTooltip(font,List.of(Component.literal(goal.title()),Component.literal(owner<0?"Unclaimed":"Claimed by "+v.names().get(owner))),Optional.empty(),mx,my);}
         }
     }
-    private static final class ObjectiveScreen extends Screen {
+    private static final class ObjectiveScreen extends FlatScreen {
         private static final List<Goal> ALL=Goals.load();
         private static final String[] KINDS={"All","hold","craft","kill","mine","biome","dimension","advancement","custom","state"};
         private static final String[] KIND_LABELS={"All types","Obtain","Craft","Kill","Mine","Biomes","Dimensions","Advancements","Activities","Conditions"};
@@ -107,7 +182,7 @@ public final class ClientUI {
         private Button typeButton,diffButton,stateButton,sortButton,toggle,copy,prev,next;
         private List<Goal> filtered=List.of();
         private PresetPacket.View lastView;
-        ObjectiveScreen(Screen parent,String selected){super(Component.literal("Objective browser"));this.parent=parent;this.selected=selected;}
+        ObjectiveScreen(Screen parent,String selected){super("Objective browser");this.parent=parent;this.selected=selected;}
         private int listTop(){return 76;}
         private int listBottom(){return Math.max(listTop()+23,height-75);}
         private int visible(){return Math.max(1,(listBottom()-listTop())/23);}

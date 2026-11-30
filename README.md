@@ -1,3 +1,7 @@
+# Lockout Reborn v0.2.1
+
+Open your inventory and click **Lockout** to configure and start matches. Choose Solo, Free-for-all or Teams, board size 3/5/7/9, and Easy, Quick, Normal or Long. Easy uses only easy objectives. Creative is permitted for solo testing; multiplayer excludes creative and spectators. The host/operator controls matches. Current board opens the detailed board. All objectives opens the searchable exclusions browser. Commands remain available. If start fails, the menu/chat shows the cause and server log records the exception.
+
 # Lockout Reborn v0.2.0 — prototype source
 Target: Minecraft Java 1.21.1, NeoForge 21.1.200 or newer within 21.1.x, Java 21. No other mods required.
 

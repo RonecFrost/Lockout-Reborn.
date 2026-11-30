@@ -10,7 +10,7 @@ public final class Presets {
     public record Data(int size,String difficulty,Set<String> disabled) {
         public Data {
             if(size<3||size>9||size%2==0)size=5;
-            if(!List.of("quick","normal","long").contains(difficulty))difficulty="normal";
+            if(!List.of("easy","quick","normal","long").contains(difficulty))difficulty="normal";
             disabled=Collections.unmodifiableSet(new TreeSet<>(disabled));
         }
         public Data size(int n){return new Data(n,difficulty,disabled);}

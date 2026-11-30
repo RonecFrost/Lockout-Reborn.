@@ -6,8 +6,8 @@ public final class Rules {
     public static List<Goal> board(List<Goal> pool, int size, long seed, String preset) {
         if (size < 3 || size > 9 || size % 2 == 0) throw new IllegalArgumentException("Board must be 3, 5, 7 or 9");
         int n = size * size;
-        int easy = preset.equals("quick") ? (n*7+9)/10 : preset.equals("long") ? n/4 : (n*4+9)/10;
-        int hard = preset.equals("quick") ? 0 : preset.equals("long") ? n*4/10 : n/5;
+        int easy = preset.equals("easy") ? n : preset.equals("quick") ? (n*7+9)/10 : preset.equals("long") ? n/4 : (n*4+9)/10;
+        int hard = (preset.equals("easy")||preset.equals("quick")) ? 0 : preset.equals("long") ? n*4/10 : n/5;
         int[] quota = {easy,n-easy-hard,hard};
         Random random = new Random(seed);
         List<Goal> shuffled = new ArrayList<>(pool); Collections.shuffle(shuffled,random);
@@ -28,7 +28,7 @@ public final class Rules {
         while(result.size()<n){
             Goal candidate=null;int bestPenalty=Integer.MAX_VALUE;
             for(Goal g:shuffled){
-                if(used.contains(g.id())||targets.contains(g.target())||(preset.equals("quick")&&g.difficulty()==2))continue;
+                if(used.contains(g.id())||targets.contains(g.target())||(preset.equals("easy")&&g.difficulty()!=0)||(preset.equals("quick")&&g.difficulty()==2))continue;
                 int penalty=(preset.equals("quick")?g.difficulty():preset.equals("long")?2-g.difficulty():Math.abs(g.difficulty()-1))*1000+categories.getOrDefault(g.kind(),0);
                 if(penalty<bestPenalty){candidate=g;bestPenalty=penalty;}
             }

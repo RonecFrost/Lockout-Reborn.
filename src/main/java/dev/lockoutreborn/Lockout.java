@@ -82,11 +82,15 @@ public final class Lockout {
         NeoForge.EVENT_BUS.addListener(this::starting);
     }
     private void network(RegisterPayloadHandlersEvent e) {
-        var r=e.registrar("2");
+        var r=e.registrar("3");
         r.playToClient(BoardPacket.TYPE,BoardPacket.CODEC,(packet,context)->packet.accept());
+        r.playToClient(MatchFeedbackPacket.TYPE,MatchFeedbackPacket.CODEC,(packet,context)->packet.accept());
+        r.playToServer(MatchActionPacket.TYPE,MatchActionPacket.CODEC,(packet,context)->context.enqueueWork(()->{
+            if(context.player() instanceof ServerPlayer p) menuAction(p,packet);
+        }));
         r.playToClient(PresetPacket.TYPE,PresetPacket.CODEC,(packet,context)->packet.accept());
         r.playToServer(PresetEditPacket.TYPE,PresetEditPacket.CODEC,(packet,context)->{
-            if(context.player() instanceof ServerPlayer p){if(edit(p.createCommandSourceStack(),packet.id(),packet.enabled())==0)sendPreset(p,false);}
+            context.enqueueWork(()->{if(context.player() instanceof ServerPlayer p){if(edit(p.createCommandSourceStack(),packet.id(),packet.enabled())==0)sendPreset(p,false);}});
         });
     }
     private void commands(RegisterCommandsEvent e) {
@@ -102,7 +106,7 @@ public final class Lockout {
         root.then(Commands.literal("size").requires(this::canEdit).then(Commands.argument("size",IntegerArgumentType.integer(3,9)).executes(c->{
             int n=IntegerArgumentType.getInteger(c,"size");if(n%2==0)return error(c.getSource(),"Use 3, 5, 7 or 9.");if(!save(c.getSource().getServer(),settings.size(n)))return error(c.getSource(),"Could not save preset.");return say(c.getSource(),"Next board: "+n+"x"+n);})));
         var p=Commands.literal("difficulty").requires(this::canEdit);
-        for(String v:List.of("quick","normal","long")) p.then(Commands.literal(v).executes(c->{if(!save(c.getSource().getServer(),settings.difficulty(v)))return error(c.getSource(),"Could not save preset.");return say(c.getSource(),"Next difficulty: "+v);}));root.then(p);
+        for(String v:List.of("easy","quick","normal","long")) p.then(Commands.literal(v).executes(c->{if(!save(c.getSource().getServer(),settings.difficulty(v)))return error(c.getSource(),"Could not save preset.");return say(c.getSource(),"Next difficulty: "+v);}));root.then(p);
         root.then(Commands.literal("stop").requires(this::canEdit).executes(c->{
             match=null;sync(c.getSource().getServer());return say(c.getSource(),"Lockout cleared.");}));
         var presetCmd=Commands.literal("preset");
@@ -114,31 +118,58 @@ public final class Lockout {
         root.then(presetCmd);
         e.getDispatcher().register(root);
     }
-    private int error(CommandSourceStack s,String msg){s.sendFailure(Component.literal(msg));return 0;}
+    private int error(CommandSourceStack s,String msg){s.sendFailure(Component.literal(msg));if(s.getEntity() instanceof ServerPlayer p) PacketDistributor.sendToPlayer(p,new MatchFeedbackPacket(msg,false));return 0;}
     private int say(CommandSourceStack s,String msg){s.sendSuccess(()->Component.literal(msg),false);return 1;}
     private int status(CommandSourceStack s) {
         if(match==null)return say(s,"No match. Next: "+settings.size()+"x"+settings.size()+" / "+settings.difficulty()+" / "+settings.disabled().size()+" disabled");
         StringJoiner j=new StringJoiner(" | ");for(int i=0;i<match.names.size();i++)j.add(match.names.get(i)+": "+match.scores[i]);
         return say(s,(match.active?"Running: ":"Finished: ")+j+" / "+formatTime(match.seconds())+(match.solo?" / target "+Rules.majority(match.goals.size()):""));
     }
+    private void menuAction(ServerPlayer p,MatchActionPacket packet){
+        CommandSourceStack s=p.createCommandSourceStack();
+        if(!canEdit(s)){error(s,"Only the host or an operator can manage matches.");return;}
+        if(packet.action().equals("stop")){
+            match=null;sync(s.getServer());PacketDistributor.sendToPlayer(p,new MatchFeedbackPacket("Match cleared.",true));return;
+        }
+        if(!packet.action().equals("start")){error(s,"Unknown match action.");return;}
+        if(match!=null&&match.active){error(s,"Stop the current match first.");return;}
+        if(!List.of(3,5,7,9).contains(packet.size())||!List.of("easy","quick","normal","long").contains(packet.difficulty())||!List.of("solo","ffa","teams").contains(packet.mode())){error(s,"Invalid match settings.");return;}
+        var previous=settings;
+        settings=settings.size(packet.size()).difficulty(packet.difficulty());
+        boolean solo=packet.mode().equals("solo");
+        int result=start(s,solo?List.of(p):s.getServer().getPlayerList().getPlayers(),packet.mode().equals("teams"),solo);
+        if(result==0){settings=previous;sendPreset(p,false);return;}
+        if(!save(s.getServer(),settings))error(s,"Match started, but the preset could not be saved.");
+    }
     private int start(CommandSourceStack s, Collection<ServerPlayer> players, boolean teams,boolean allowSolo) {
+        try{return startChecked(s,players,teams,allowSolo);}
+        catch(RuntimeException ex){LOG.error("Lockout match start failed",ex);return error(s,"Could not start Lockout: "+ex.getClass().getSimpleName()+(ex.getMessage()==null?"":": "+ex.getMessage()));}
+    }
+    private int startChecked(CommandSourceStack s, Collection<ServerPlayer> players, boolean teams,boolean allowSolo) {
         if(match!=null && match.active)return error(s,"A match is running. Use /lockout stop first.");
         MinecraftServer server=s.getServer();Map<String,Integer> groups=new LinkedHashMap<>();Map<UUID,Integer> sides=new LinkedHashMap<>();
         List<ServerPlayer> participants=new ArrayList<>();
         for(ServerPlayer p:players){
-            if(p.isCreative()||p.isSpectator())continue;
+            if(p.isSpectator()||(p.isCreative()&&!(allowSolo&&players.size()==1)))continue;
             if(teams && p.getTeam()==null)continue;
             String name=teams?p.getTeam().getName():p.getGameProfile().getName();
             int index=groups.computeIfAbsent(name,k->groups.size());sides.put(p.getUUID(),index);participants.add(p);
         }
         if(groups.size()<(allowSolo?1:2) || groups.size()>8)return error(s,allowSolo?"Need 1-8 survival/adventure players.":"Need 2-8 competing survival/adventure players or teams. In team mode, unteamed players are excluded.");
         boolean solo=groups.size()==1;int size=settings.size();String preset=settings.difficulty();
-        List<Goal> available=settings.enabled(CATALOG).stream().filter(g->valid(g,server,participants)).toList();
+        List<Goal> available=new ArrayList<>();
+        for(Goal g:settings.enabled(CATALOG)){
+            try{
+                if(!valid(g,server,participants))continue;
+                for(ServerPlayer p:participants)stat(p,g);
+                available.add(g);
+            }catch(RuntimeException ex){LOG.warn("Skipping unavailable Lockout objective {}",g.id(),ex);}
+        }
         List<Goal> board;
         try{board=Rules.board(available,size,new Random().nextLong(),preset);}catch(IllegalArgumentException ex){return error(s,ex.getMessage());}
         Match next=new Match(board,size,new ArrayList<>(groups.keySet()),sides,solo);
         for(ServerPlayer p:participants){int[] base=new int[board.size()];for(int i=0;i<base.length;i++)base[i]=stat(p,board.get(i));next.baseline.put(p.getUUID(),base);}
-        next.timer=new Stopwatch();match=next;sync(server);announce(server,(solo?"Solo time trial started! ":"Lockout started! ")+size+"x"+size+" / "+preset+" / "+Rules.majority(size*size)+" for a majority.");return 1;
+        next.timer=new Stopwatch();match=next;try{sync(server);}catch(RuntimeException ex){match=null;throw ex;}if(s.getEntity() instanceof ServerPlayer p)PacketDistributor.sendToPlayer(p,new MatchFeedbackPacket("Match started! Open Current board to inspect objectives.",true));announce(server,(solo?"Solo time trial started! ":"Lockout started! ")+size+"x"+size+" / "+preset+" / "+Rules.majority(size*size)+" for a majority.");return 1;
     }
     private static ResourceLocation id(String s){return ResourceLocation.withDefaultNamespace(s);}
     private boolean valid(Goal g,MinecraftServer server,List<ServerPlayer> players){
@@ -159,7 +190,7 @@ public final class Lockout {
             case "craft"->stats.getValue(Stats.ITEM_CRAFTED.get(BuiltInRegistries.ITEM.get(t)));
             case "mine"->stats.getValue(Stats.BLOCK_MINED.get(BuiltInRegistries.BLOCK.get(t)));
             case "kill"->stats.getValue(Stats.ENTITY_KILLED.get(BuiltInRegistries.ENTITY_TYPE.get(t)));
-            case "custom"->stats.getValue(Stats.CUSTOM.get(t));
+            case "custom"->stats.getValue(Stats.CUSTOM.get(BuiltInRegistries.CUSTOM_STAT.get(t)));
             default->0;
         };
     }
@@ -178,7 +209,7 @@ public final class Lockout {
             default->false;
         };
     }
-    private boolean eligible(ServerPlayer p){return match!=null&&match.active&&match.sides.containsKey(p.getUUID())&&!p.isCreative()&&!p.isSpectator()&&p.isAlive();}
+    private boolean eligible(ServerPlayer p){return match!=null&&match.active&&match.sides.containsKey(p.getUUID())&&(match.solo||!p.isCreative())&&!p.isSpectator()&&p.isAlive();}
     private void tick(PlayerTickEvent.Post e){
         if(!(e.getEntity() instanceof ServerPlayer p)||!eligible(p))return;
         int[] base=match.baseline.get(p.getUUID());if(base==null)return;
