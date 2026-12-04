@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="lockoutreborn"
-version="0.2.5"
+version="0.2.6"
 displayName="Lockout Reborn"
 description='''A solo time trial and multiplayer objective race with randomized boards and a live HUD.'''
 [[dependencies.lockoutreborn]]

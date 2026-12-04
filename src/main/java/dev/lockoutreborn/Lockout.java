@@ -9,6 +9,8 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -154,7 +156,10 @@ public final class Lockout {
         CommandSourceStack s=p.createCommandSourceStack();
         if(!canEdit(s)){error(s,"Only the host or an operator can manage matches.");return;}
         if(packet.action().equals("stop")){
-            match=null;sync(s.getServer());PacketDistributor.sendToPlayer(p,new MatchFeedbackPacket("Match cleared.",true));return;
+            boolean running=match!=null&&match.active;
+            match=null;sync(s.getServer());
+            if(running)announce(s.getServer(),"Round cancelled by "+p.getGameProfile().getName()+".");
+            PacketDistributor.sendToPlayer(p,new MatchFeedbackPacket(running?"Round cancelled.":"Board cleared.",true));return;
         }
         if(!packet.action().equals("start")&&!packet.action().equals("fresh")){error(s,"Unknown match action.");return;}
         if(match!=null&&match.active){error(s,"Stop the current match first.");return;}
@@ -202,10 +207,14 @@ public final class Lockout {
             next.eventProgress.put(p.getUUID(),new int[board.size()]);
         }
         if(fresh){
+            announce(server,"Searching and loading terrain for a fresh start...");
             BlockPos spawn=findSpawn(server.overworld());
             if(spawn==null)return error(s,"No safe random surface spawn found. No player inventory was changed.");
             next.freshSpawn=spawn;
-            for(ServerPlayer p:participants)resetPlayer(p,server.overworld(),spawn);
+            // Move everyone successfully before touching inventories.
+            if(!movePlayers(participants,server.overworld(),spawn))
+                return error(s,"Teleport failed. Inventories and experience were not cleared.");
+            for(ServerPlayer p:participants)resetPlayer(p,spawn);
         }
         for(ServerPlayer p:participants)next.anchors.put(p.getUUID(),p.position());
         match=next;
@@ -215,33 +224,86 @@ public final class Lockout {
         announce(server,(fresh?"Fresh start / ":"")+(solo?"Solo time trial":"Lockout")+" / "+size+"x"+size+" / "+preset+" / "+Rules.majority(size*size)+" for a majority.");
         return 1;
     }
+    private boolean safeSurface(ServerLevel level,BlockPos pos){
+        var border=level.getWorldBorder();
+        if(!border.isWithinBounds(pos)||pos.getY()<=level.getMinBuildHeight()||pos.getY()+1>=level.getMaxBuildHeight())return false;
+        var ground=level.getBlockState(pos.below());
+        if(!ground.isFaceSturdy(level,pos.below(),net.minecraft.core.Direction.UP)||!ground.getFluidState().isEmpty()
+            ||ground.is(Blocks.MAGMA_BLOCK)||ground.is(Blocks.CACTUS)||ground.is(Blocks.CAMPFIRE)||ground.is(Blocks.SOUL_CAMPFIRE)||ground.is(Blocks.POWDER_SNOW))return false;
+        return level.getBlockState(pos).isAir()&&level.getBlockState(pos.above()).isAir();
+    }
+    private BlockPos scanChunk(ServerLevel level,int cx,int cz,int x,int z){
+        // Request FULL terrain explicitly, even if the chunk has never been discovered.
+        level.getChunk(cx,cz);
+        int minX=cx<<4,minZ=cz<<4;
+        BlockPos best=null;long bestDist=Long.MAX_VALUE;
+        for(int dx=1;dx<15;dx++)for(int dz=1;dz<15;dz++){
+            int xx=minX+dx,zz=minZ+dz;
+            int y=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,xx,zz);
+            BlockPos pos=new BlockPos(xx,y,zz);
+            if(!safeSurface(level,pos))continue;
+            long d=(long)(xx-x)*(xx-x)+(long)(zz-z)*(zz-z);
+            if(d<bestDist){best=pos;bestDist=d;}
+        }
+        return best;
+    }
     private BlockPos findSpawn(ServerLevel level){
-        var border=level.getWorldBorder();Random rng=new Random();
-        BlockPos origin=level.getSharedSpawnPos();
-        for(int i=0;i<24;i++){
+        var border=level.getWorldBorder();Random rng=new Random();BlockPos origin=level.getSharedSpawnPos();
+        // Search up to twelve separate random regions. In a small world border use its interior.
+        double margin=48,half=border.getSize()/2-margin;
+        for(int i=0;i<12;i++){
             double angle=rng.nextDouble()*Math.PI*2,dist=2000+rng.nextDouble()*8000;
             int x=(int)Math.floor(origin.getX()+Math.cos(angle)*dist),z=(int)Math.floor(origin.getZ()+Math.sin(angle)*dist);
+            if(!border.isWithinBounds(new BlockPos(x,level.getMinBuildHeight(),z))){
+                double range=Math.max(0,Math.min(half,10000));
+                x=(int)Math.floor(border.getCenterX()+(rng.nextDouble()*2-1)*range);
+                z=(int)Math.floor(border.getCenterZ()+(rng.nextDouble()*2-1)*range);
+            }
             if(!border.isWithinBounds(new BlockPos(x,level.getMinBuildHeight(),z)))continue;
-            int y=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z);
-            BlockPos pos=new BlockPos(x,y,z);
-            if(y<=level.getMinBuildHeight()||y+1>=level.getMaxBuildHeight())continue;
-            var ground=level.getBlockState(pos.below());
-            if(!ground.isFaceSturdy(level,pos.below(),net.minecraft.core.Direction.UP)||!ground.getFluidState().isEmpty()
-                ||ground.is(Blocks.MAGMA_BLOCK)||ground.is(Blocks.CACTUS)||ground.is(Blocks.CAMPFIRE)||ground.is(Blocks.SOUL_CAMPFIRE)||ground.is(Blocks.POWDER_SNOW))continue;
-            if(!level.getBlockState(pos).isAir()||!level.getBlockState(pos.above()).isAir())continue;
-            return pos;
+            int cx=x>>4,cz=z>>4;
+            BlockPos pos=scanChunk(level,cx,cz,x,z);
+            if(pos==null){
+                // Portal-style nearby fallback instead of rejecting the whole random region.
+                for(int[] offset:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){
+                    pos=scanChunk(level,cx+offset[0],cz+offset[1],x,z);if(pos!=null)break;
+                }
+            }
+            if(pos==null)continue;
+            ChunkPos destination=new ChunkPos(pos);
+            for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)level.getChunk(destination.x+dx,destination.z+dz);
+            if(safeSurface(level,pos)){LOG.info("Lockout fresh spawn selected at {}",pos);return pos;}
         }
         return null;
     }
-    private void resetPlayer(ServerPlayer p,ServerLevel level,BlockPos spawn){
-        p.closeContainer();p.stopRiding();
+    private record PreviousPosition(ServerPlayer player,ServerLevel level,Vec3 pos,float yaw,float pitch){}
+    private boolean movePlayers(List<ServerPlayer> players,ServerLevel level,BlockPos spawn){
+        List<PreviousPosition> moved=new ArrayList<>();
+        try{
+            ChunkPos chunk=new ChunkPos(spawn);
+            for(ServerPlayer p:players){
+                moved.add(new PreviousPosition(p,p.serverLevel(),p.position(),p.getYRot(),p.getXRot()));
+                p.closeContainer();p.stopRiding();
+                level.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT,chunk,1,p.getId());
+                boolean ok=p.teleportTo(level,spawn.getX()+0.5,spawn.getY(),spawn.getZ()+0.5,Set.of(),0,0);
+                if(!ok||p.serverLevel()!=level||p.position().distanceToSqr(Vec3.atBottomCenterOf(spawn))>1.0)
+                    throw new IllegalStateException("Teleport rejected for "+p.getGameProfile().getName());
+            }
+            return true;
+        }catch(RuntimeException ex){
+            LOG.warn("Lockout fresh teleport failed; restoring previous positions",ex);
+            for(var previous:moved){
+                try{previous.player().teleportTo(previous.level(),previous.pos().x,previous.pos().y,previous.pos().z,Set.of(),previous.yaw(),previous.pitch());}
+                catch(RuntimeException rollback){LOG.warn("Could not restore a player after rejected teleport",rollback);}
+            }
+            return false;
+        }
+    }
+    private void resetPlayer(ServerPlayer p,BlockPos spawn){
         p.getInventory().clearContent();p.inventoryMenu.setCarried(ItemStack.EMPTY);
         p.setExperiencePoints(0);p.setExperienceLevels(0);p.totalExperience=0;
         p.removeAllEffects();p.setHealth(p.getMaxHealth());
         p.getFoodData().setFoodLevel(20);p.getFoodData().setSaturation(5);
-        p.clearFire();p.fallDistance=0;
-        p.teleportTo(level,spawn.getX()+0.5,spawn.getY(),spawn.getZ()+0.5,0,0);
-        p.setDeltaMovement(Vec3.ZERO);
+        p.clearFire();p.fallDistance=0;p.setDeltaMovement(Vec3.ZERO);
         p.setRespawnPosition(Level.OVERWORLD,spawn,0,true,false);
         p.inventoryMenu.broadcastChanges();
     }

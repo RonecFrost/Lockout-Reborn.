@@ -1,6 +1,8 @@
 package dev.lockoutreborn;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -35,6 +37,27 @@ public final class ClientUI {
     private static ItemStack icon(Goal goal){return ICONS.computeIfAbsent(Set.of("hold","craft").contains(goal.kind())?goal.target():goal.icon(),s->{var item=BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(s));return new ItemStack(item==Items.AIR?Items.PAPER:item);});}
     private static int alpha(int c,int a){return (c&0xffffff)|(a<<24);}
     private static final int HUD_TILE=26, HUD_PITCH=27;
+    private static final float MIN_SCALE=0.25f,MAX_SCALE=2f;
+    private static boolean hudHidden=false;
+    private static float gameScale=1f,inventoryScale=1f;
+    private static boolean displayLoaded=false;
+    private static java.nio.file.Path displayPath(){return net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("lockout-reborn-client.properties");}
+    private static float readScale(String s){
+        try{float v=Float.parseFloat(s);return Float.isFinite(v)?Math.max(MIN_SCALE,Math.min(MAX_SCALE,v)):1f;}catch(RuntimeException ignored){return 1f;}
+    }
+    private static void loadDisplay(){
+        if(displayLoaded)return;displayLoaded=true;
+        try(var in=java.nio.file.Files.newInputStream(displayPath())){
+            var props=new java.util.Properties();props.load(in);
+            gameScale=readScale(props.getProperty("gameScale","1"));inventoryScale=readScale(props.getProperty("inventoryScale","1"));
+            hudHidden=Boolean.parseBoolean(props.getProperty("hudHidden","false"));
+        }catch(java.io.IOException ignored){}
+    }
+    private static void saveDisplay(){
+        var props=new java.util.Properties();props.setProperty("gameScale",Float.toString(gameScale));props.setProperty("inventoryScale",Float.toString(inventoryScale));props.setProperty("hudHidden",Boolean.toString(hudHidden));
+        try{java.nio.file.Files.createDirectories(displayPath().getParent());try(var out=java.nio.file.Files.newOutputStream(displayPath())){props.store(out,"Lockout Reborn client display settings");}}
+        catch(java.io.IOException ex){com.mojang.logging.LogUtils.getLogger().warn("Could not save Lockout display settings",ex);}
+    }
     private static Item marker(String kind){
         return switch(kind){
             case "hold"->Items.CHEST;
@@ -113,11 +136,11 @@ public final class ClientUI {
         if(screen.getRecipeBookComponent().isVisible())leftRoom=0;
         // Prefer the familiar left HUD position. Move to the right if the recipe book occupies it.
         if(leftRoom>=Math.min(100,rightRoom)||leftRoom>=rightRoom)
-            return fit(v,5,30,leftRoom,height-35,1f);
-        return fit(v,right+5,30,rightRoom,height-35,1f);
+            return fit(v,5,52,leftRoom,height-57,inventoryScale);
+        return fit(v,right+5,52,rightRoom,height-57,inventoryScale);
     }
     private static HudLayout pauseLayout(BoardPacket.View v,int width,int height){
-        return fit(v,5,5,Math.max(0,(width-210)/2-10),height-10,1f);
+        return fit(v,5,52,Math.max(0,(width-210)/2-10),height-57,inventoryScale);
     }
     private static void drawHud(GuiGraphics g,BoardPacket.View v,HudLayout layout,boolean hud){
         if(layout==null)return;
@@ -153,13 +176,14 @@ public final class ClientUI {
     }
     @SubscribeEvent public static void hud(RenderGuiEvent.Post event){
         Minecraft mc=Minecraft.getInstance();var v=BoardPacket.clientView;
-        if(v==null||mc.player==null||mc.screen!=null||mc.options.hideGui)return;
+        loadDisplay();if(v==null||mc.player==null||mc.screen!=null||mc.options.hideGui||hudHidden)return;
         GuiGraphics g=event.getGuiGraphics();
-        drawHud(g,v,fit(v,5,5,(int)(g.guiWidth()*0.37f),(int)(g.guiHeight()*0.57f),0.85f),true);
+        HudLayout base=fit(v,5,5,(int)(g.guiWidth()*0.37f),(int)(g.guiHeight()*0.57f),0.85f);
+        if(base!=null)drawHud(g,v,fit(v,5,5,(int)(g.guiWidth()*0.65f),(int)(g.guiHeight()*0.82f),base.scale()*gameScale),true);
     }
     @SubscribeEvent public static void menuHud(ScreenEvent.Render.Post event){
         var v=BoardPacket.clientView;var mc=Minecraft.getInstance();
-        if(v==null||mc.player==null||mc.options.hideGui)return;
+        loadDisplay();if(v==null||mc.player==null||mc.options.hideGui)return;
         GuiGraphics g=event.getGuiGraphics();
         HudLayout layout;
         if(event.getScreen() instanceof InventoryScreen inventory)layout=inventoryLayout(inventory,v,g.guiWidth(),g.guiHeight());
@@ -186,13 +210,22 @@ public final class ClientUI {
     }
     private static String time(int s){return String.format(Locale.ROOT,"%02d:%02d",s/60,s%60);}
     @SubscribeEvent public static void inventory(ScreenEvent.Init.Post e){
-        if(e.getScreen() instanceof InventoryScreen parent && PresetPacket.clientView!=null){
-            e.addListener(Button.builder(Component.literal("Lockout"),b->Minecraft.getInstance().setScreen(new SetupScreen(parent))).bounds(5,5,82,20).build());
+        loadDisplay();
+        Screen parent=e.getScreen();
+        if(!(parent instanceof InventoryScreen||parent instanceof PauseScreen)||PresetPacket.clientView==null)return;
+        e.addListener(Button.builder(Component.literal("Lockout"),b->Minecraft.getInstance().setScreen(new SetupScreen(parent))).bounds(5,5,62,20).build());
+        e.addListener(Button.builder(Component.literal("Display"),b->Minecraft.getInstance().setScreen(new DisplayScreen(parent))).bounds(70,5,62,20).build());
+        if(BoardPacket.clientView!=null&&PresetPacket.clientView.editable()){
+            e.addListener(Button.builder(Component.literal(BoardPacket.clientView.active()?"Cancel round":"Clear board"),b->confirmCancel(parent)).bounds(5,28,100,20).build());
         }
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){BoardPacket.clientView=null;PresetPacket.clientView=null;PresetPacket.pendingCopy=null;MatchFeedbackPacket.latest=null;ICONS.clear();MARKERS.clear();}
     @SubscribeEvent public static void clientTick(ClientTickEvent.Post e){
-        var mc=Minecraft.getInstance();var v=BoardPacket.clientView;
+        var mc=Minecraft.getInstance();var v=BoardPacket.clientView;loadDisplay();
+        while(ClientKeys.TOGGLE.consumeClick()){
+            if(mc.player==null||mc.screen!=null)continue;
+            hudHidden=!hudHidden;saveDisplay();mc.player.displayClientMessage(Component.literal(hudHidden?"Lockout HUD hidden":"Lockout HUD visible"),true);
+        }
         if(v!=null&&v.you()>=0&&v.countdown()>0&&(mc.screen instanceof SetupScreen||mc.screen instanceof InventoryScreen||mc.screen instanceof PauseScreen))mc.setScreen(null);
         String copy=PresetPacket.pendingCopy;if(copy!=null){PresetPacket.pendingCopy=null;Minecraft.getInstance().keyboardHandler.setClipboard(copy);}
     }
@@ -200,6 +233,47 @@ public final class ClientUI {
     private abstract static class FlatScreen extends Screen {
         FlatScreen(String title){super(Component.literal(title));}
         @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial){}
+    }
+    private static void confirmCancel(Screen parent){
+        var v=BoardPacket.clientView;if(v==null)return;
+        if(!v.active()){PacketDistributor.sendToServer(new MatchActionPacket("stop","solo",5,"normal"));return;}
+        Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(yes->{
+            if(yes)PacketDistributor.sendToServer(new MatchActionPacket("stop","solo",5,"normal"));
+            Minecraft.getInstance().setScreen(parent);
+        },Component.literal("Cancel current round?"),Component.literal("This ends the match for all participants and discards the board and scores. Player inventories and locations will not be restored.")));
+    }
+    private static final class ScaleSlider extends AbstractSliderButton {
+        final boolean game;
+        ScaleSlider(int x,int y,int w,boolean game){
+            super(x,y,w,20,Component.empty(),((game?gameScale:inventoryScale)-MIN_SCALE)/(MAX_SCALE-MIN_SCALE));
+            this.game=game;updateMessage();
+        }
+        @Override protected void updateMessage(){setMessage(Component.literal((game?"In-game HUD: ":"Inventory / pause: ")+Math.round((MIN_SCALE+value*(MAX_SCALE-MIN_SCALE))*100)+"%"));}
+        @Override protected void applyValue(){float scale=Math.round((MIN_SCALE+value*(MAX_SCALE-MIN_SCALE))*20)/20f;
+            if(game)gameScale=scale;else inventoryScale=scale;}
+    }
+    private static final class DisplayScreen extends FlatScreen {
+        private final Screen parent;
+        private Button visibility;
+        DisplayScreen(Screen parent){super("Lockout display");this.parent=parent;}
+        @Override protected void init(){
+            loadDisplay();int w=Math.min(260,width-16),l=(width-w)/2,t=30;
+            addRenderableWidget(new ScaleSlider(l,t,w,true));
+            addRenderableWidget(new ScaleSlider(l,t+26,w,false));
+            visibility=addRenderableWidget(Button.builder(Component.literal("HUD"),b->{hudHidden=!hudHidden;saveDisplay();}).bounds(l,t+52,w,20).build());
+            addRenderableWidget(Button.builder(Component.literal("Reset display defaults"),b->{gameScale=1;inventoryScale=1;hudHidden=false;saveDisplay();Minecraft.getInstance().setScreen(new DisplayScreen(parent));}).bounds(l,t+78,w,20).build());
+            addRenderableWidget(Button.builder(Component.literal("Done"),b->onClose()).bounds(l,height-26,w,20).build());
+        }
+        @Override public boolean isPauseScreen(){return false;}
+        @Override public void onClose(){saveDisplay();Minecraft.getInstance().setScreen(parent);}
+        @Override public void removed(){saveDisplay();}
+        @Override public void render(GuiGraphics g,int mx,int my,float partial){
+            g.fill(0,0,width,height,0xff15191f);g.drawCenteredString(font,"LOCKOUT / Display",width/2,10,0xffffffff);
+            visibility.setMessage(Component.literal(hudHidden?"In-game HUD: Hidden":"In-game HUD: Visible"));
+            int w=Math.min(260,width-16),l=(width-w)/2;
+            g.drawWordWrap(font,Component.literal("Scales are independent. 100% is the original automatic size; larger inventory boards are limited by available space. Toggle HUD: "+ClientKeys.TOGGLE.getTranslatedKeyMessage().getString()+" (Controls > Lockout Reborn)."),l,134,w,0xffcbd5df);
+            super.render(g,mx,my,partial);
+        }
     }
     private static final Map<String,String> GUIDE=loadGuide();
     private static Map<String,String> loadGuide(){
@@ -347,7 +421,7 @@ public final class ClientUI {
             row(t+89,presets,i->difficulty=i);
             freshButton=addRenderableWidget(Button.builder(Component.literal("Fresh start: OFF"),b->fresh=!fresh).bounds(l+2,t+113,w-4,20).build());
             start=addRenderableWidget(Button.builder(Component.literal("Start match"),b->startSelected()).bounds(l+2,t+140,w/2-4,22).build());
-            stop=addRenderableWidget(Button.builder(Component.literal("Stop / clear"),b->request("stop")).bounds(l+w/2+2,t+140,w-w/2-4,22).build());
+            stop=addRenderableWidget(Button.builder(Component.literal("Cancel round"),b->confirmCancel(this)).bounds(l+w/2+2,t+140,w-w/2-4,22).build());
             board=addRenderableWidget(Button.builder(Component.literal("Current board"),b->Minecraft.getInstance().setScreen(new BoardScreen(this))).bounds(l+2,t+166,w/2-4,20).build());
             objectives=addRenderableWidget(Button.builder(Component.literal("All objectives"),b->Minecraft.getInstance().setScreen(new ObjectiveScreen(this,null))).bounds(l+w/2+2,t+166,w-w/2-4,20).build());
         }
@@ -388,7 +462,7 @@ public final class ClientUI {
                 String label=i<3?modes[i]:i<7?sizes[i-3]+" x "+sizes[i-3]:presets[i-7];b.setMessage(Component.literal((selected?"> ":"")+label));}
             freshButton.active=editable()&&!pending;freshButton.setMessage(Component.literal(fresh?"Fresh start: ON (clears items & XP)":"Fresh start: OFF (keep items & XP)"));
             start.active=editable()&&!pending&&(v==null||!v.active());
-            stop.active=editable()&&!pending&&v!=null;board.active=v!=null;
+            stop.active=editable()&&!pending&&v!=null;stop.setMessage(Component.literal(v!=null&&v.active()?"Cancel round":"Clear board"));board.active=v!=null;
             super.render(g,mx,my,partial);
             for(int i=0;i<choices.size();i++){Button b=choices.get(i);boolean selected=i<3?i==mode:i<7?sizes[i-3]==boardSize:i-7==difficulty;if(selected)g.renderOutline(b.getX(),b.getY(),b.getWidth(),b.getHeight(),0xff78b9ff);}
         }

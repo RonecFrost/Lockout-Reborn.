@@ -1,3 +1,7 @@
+# Lockout Reborn v0.2.6
+
+Press H (rebind under Controls > Lockout Reborn) to toggle only the gameplay HUD. Inventory and pause boards remain available. Display button opens independent local scale controls (25–200% of default, fit capped); settings persist. Cancel round is accessible directly in inventory, pause and match setup for host/operators, with confirmation. Fresh starts generate candidate chunks, scan adjacent terrain, preload a 3x3 chunk area and add temporary teleport tickets. Teleports are checked before clearing inventory/XP, with best-effort rollback on failure. World generation may briefly pause the server.
+
 # Lockout Reborn v0.2.5
 
 Match setup shows the live majority target beside Board size (5/9, 13/25, 25/49, or 41/81). Changing the size updates the target immediately. Victory rules are unchanged.
