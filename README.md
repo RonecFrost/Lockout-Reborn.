@@ -1,3 +1,7 @@
+# Lockout Reborn v0.2.5
+
+Match setup shows the live majority target beside Board size (5/9, 13/25, 25/49, or 41/81). Changing the size updates the target immediately. Victory rules are unchanged.
+
 # Lockout Reborn v0.2.4
 
 Click a task in inventory, pause menu, or full board to open its guide. Item objectives show the exact required item ID and acquisition hints; crafting/collection objectives can show matching recipes from the current server recipe manager, including rotating ingredient alternatives. All 33 biome guides include terrain descriptions and an optional Minecraft Wiki photo link (no bundled third-party images). Music disc titles now name the exact track and item icons derive from required item IDs. No objective IDs or win rules changed.

@@ -21,6 +21,6 @@ if (-not (Test-Path $gradle)) {
 }
 & $gradle --no-daemon build --stacktrace
 if ($LASTEXITCODE -ne 0) { throw 'Build failed. Review the errors above or share build-log.txt.' }
-$jar = Join-Path $PSScriptRoot 'build\libs\lockout-reborn-0.2.4.jar'
+$jar = Join-Path $PSScriptRoot 'build\libs\lockout-reborn-0.2.5.jar'
 if (-not (Test-Path $jar)) { throw 'Expected output JAR not found.' }
 Write-Host "Built $jar"

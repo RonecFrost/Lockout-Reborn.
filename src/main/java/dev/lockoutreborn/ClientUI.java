@@ -370,6 +370,8 @@ public final class ClientUI {
             g.drawString(font,"LOCKOUT / Match setup",l+4,t+6,0xffffffff,true);
             g.drawString(font,"Game mode",l+4,t+18,0xffb6c2d1,false);
             g.drawString(font,"Board size",l+4,t+48,0xffb6c2d1,false);
+            String target=Rules.majority(boardSize*boardSize)+" / "+(boardSize*boardSize)+" for majority";
+            g.drawString(font,target,l+w-4-font.width(target),t+48,0xff92e0a7,false);
             g.drawString(font,"Difficulty",l+4,t+78,0xffb6c2d1,false);
             var v=BoardPacket.clientView;
             var feedback=MatchFeedbackPacket.latest;
