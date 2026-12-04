@@ -9,6 +9,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -28,7 +32,7 @@ public final class ClientUI {
     private static final int[] COLORS={0xff59bafa,0xffee6b64,0xff7adf8a,0xfff0ce65,0xffc391fa,0xfff49b5f,0xff77e4dd,0xffe88bc2};
     private static final Map<String,ItemStack> ICONS=new HashMap<>();
     private static int color(int i){return i<0?0xff888888:COLORS[i%COLORS.length];}
-    private static ItemStack icon(Goal goal){return ICONS.computeIfAbsent(goal.icon(),s->{var item=BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(s));return new ItemStack(item==Items.AIR?Items.PAPER:item);});}
+    private static ItemStack icon(Goal goal){return ICONS.computeIfAbsent(Set.of("hold","craft").contains(goal.kind())?goal.target():goal.icon(),s->{var item=BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(s));return new ItemStack(item==Items.AIR?Items.PAPER:item);});}
     private static int alpha(int c,int a){return (c&0xffffff)|(a<<24);}
     private static final int HUD_TILE=26, HUD_PITCH=27;
     private static Item marker(String kind){
@@ -144,6 +148,7 @@ public final class ClientUI {
             rest=rest.substring(line.length()).stripLeading();
         }
         lines.add(Component.literal(owner<0?"Unclaimed":"Claimed by "+v.names().get(owner)).withStyle(owner<0?net.minecraft.ChatFormatting.GRAY:owner==v.you()?net.minecraft.ChatFormatting.GREEN:net.minecraft.ChatFormatting.RED));
+        lines.add(Component.literal("Click for objective guide").withStyle(net.minecraft.ChatFormatting.YELLOW));
         g.renderTooltip(font,lines,Optional.empty(),mx,my);
     }
     @SubscribeEvent public static void hud(RenderGuiEvent.Post event){
@@ -167,11 +172,17 @@ public final class ClientUI {
     }
     @SubscribeEvent public static void inventoryBoardClick(ScreenEvent.MouseButtonPressed.Pre e){
         var v=BoardPacket.clientView;var mc=Minecraft.getInstance();
-        if(v==null||mc.options.hideGui||!(e.getScreen() instanceof InventoryScreen inventory))return;
-        var window=mc.getWindow();
-        HudLayout l=inventoryLayout(inventory,v,window.getGuiScaledWidth(),window.getGuiScaledHeight());
-        // A board tile is read-only; never let a click on it drop a carried inventory stack.
-        if(l!=null&&l.hover(v,e.getMouseX(),e.getMouseY())>=0)e.setCanceled(true);
+        if(v==null||mc.options.hideGui)return;
+        var window=mc.getWindow();int w=window.getGuiScaledWidth(),h=window.getGuiScaledHeight();
+        HudLayout l;
+        if(e.getScreen() instanceof InventoryScreen inventory)l=inventoryLayout(inventory,v,w,h);
+        else if(e.getScreen() instanceof PauseScreen)l=pauseLayout(v,w,h);
+        else return;
+        int idx=l==null?-1:l.hover(v,e.getMouseX(),e.getMouseY());
+        if(idx<0||idx>=v.goals().size())return;
+        e.setCanceled(true);
+        if(e.getButton()==0&&(mc.player==null||mc.player.containerMenu.getCarried().isEmpty()))
+            mc.setScreen(new GuideScreen(e.getScreen(),v.goals().get(idx)));
     }
     private static String time(int s){return String.format(Locale.ROOT,"%02d:%02d",s/60,s%60);}
     @SubscribeEvent public static void inventory(ScreenEvent.Init.Post e){
@@ -189,6 +200,119 @@ public final class ClientUI {
     private abstract static class FlatScreen extends Screen {
         FlatScreen(String title){super(Component.literal(title));}
         @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial){}
+    }
+    private static final Map<String,String> GUIDE=loadGuide();
+    private static Map<String,String> loadGuide(){
+        Map<String,String> map=new HashMap<>();
+        try(var in=ClientUI.class.getResourceAsStream("/lockout-guide.tsv")){
+            if(in!=null)try(var reader=new java.io.BufferedReader(new java.io.InputStreamReader(in,java.nio.charset.StandardCharsets.UTF_8))){
+                for(String line;(line=reader.readLine())!=null;){if(line.startsWith("#")||line.isBlank())continue;String[] p=line.split("\\t",2);if(p.length==2)map.put(p[0],p[1]);}
+            }
+        }catch(java.io.IOException ex){com.mojang.logging.LogUtils.getLogger().warn("Could not load Lockout guide",ex);}
+        return Map.copyOf(map);
+    }
+    private static final class GuideScreen extends FlatScreen {
+        private final Screen parent;private final Goal goal;
+        private List<RecipeHolder<?>> recipes=List.of();private int recipeIndex=0,scroll=0;private boolean recipePage=false,loaded=false;
+        private Button info,recipe,prev,next;
+        GuideScreen(Screen parent,Goal goal){super("Objective guide");this.parent=parent;this.goal=goal;}
+        private int panel(){return Math.min(width-16,400);}
+        private int left(){return (width-panel())/2;}
+        private int bottom(){return height-32;}
+        private void loadRecipes(){
+            if(loaded)return;loaded=true;
+            var mc=Minecraft.getInstance();if(mc.level==null||mc.getConnection()==null||!Set.of("hold","craft").contains(goal.kind()))return;
+            var item=BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(goal.target()));
+            List<RecipeHolder<?>> found=new ArrayList<>();
+            for(var holder:mc.getConnection().getRecipeManager().getRecipes()){
+                try{
+                    var r=holder.value();
+                    if(r.isSpecial()||r.getIngredients().isEmpty())continue;
+                    if(goal.kind().equals("craft")&&r.getType()!=RecipeType.CRAFTING)continue;
+                    if(!r.getResultItem(mc.level.registryAccess()).is(item))continue;
+                    found.add(holder);
+                }catch(RuntimeException ignored){}
+            }
+            found.sort(Comparator.comparing(h->h.id().toString()));recipes=List.copyOf(found);
+        }
+        @Override protected void init(){
+            loadRecipes();int l=left(),w=panel();
+            addRenderableWidget(Button.builder(Component.literal("Back"),b->onClose()).bounds(l+w-44,5,44,20).build());
+            info=addRenderableWidget(Button.builder(Component.literal("Guide"),b->{recipePage=false;scroll=0;}).bounds(l,30,w/2-2,20).build());
+            recipe=addRenderableWidget(Button.builder(Component.literal("Recipes ("+recipes.size()+")"),b->{recipePage=true;scroll=0;}).bounds(l+w/2+2,30,w-w/2-2,20).build());
+            recipe.active=!recipes.isEmpty();
+            prev=addRenderableWidget(Button.builder(Component.literal("<"),b->{recipeIndex=Math.floorMod(recipeIndex-1,recipes.size());scroll=0;}).bounds(l,bottom()+5,28,20).build());
+            next=addRenderableWidget(Button.builder(Component.literal(">"),b->{recipeIndex=(recipeIndex+1)%recipes.size();scroll=0;}).bounds(l+32,bottom()+5,28,20).build());
+            if(goal.kind().equals("biome")){
+                String page=Arrays.stream(goal.target().split("_")).map(x->x.substring(0,1).toUpperCase(Locale.ROOT)+x.substring(1)).collect(java.util.stream.Collectors.joining("_"));
+                addRenderableWidget(Button.builder(Component.literal("Biome pictures / wiki"),b->{
+                    String url="https://minecraft.wiki/w/"+page;
+                    Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(yes->{if(yes)net.minecraft.Util.getPlatform().openUri(java.net.URI.create(url));Minecraft.getInstance().setScreen(this);},Component.literal("Open Minecraft Wiki?"),Component.literal(url)));
+                }).bounds(l+64,bottom()+5,w-64,20).build());
+            }
+        }
+        @Override public boolean isPauseScreen(){return false;}
+        @Override public void onClose(){Minecraft.getInstance().setScreen(parent);}
+        @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
+            if(!recipePage){scroll=Math.max(0,scroll+(vertical>0?-24:24));return true;}return super.mouseScrolled(x,y,horizontal,vertical);
+        }
+        private int paragraph(GuiGraphics g,String label,String value,int x,int y,int w){
+            g.drawString(font,label,x,y,0xff8ac3ff,false);y+=12;
+            var lines=font.split(Component.literal(value),w);
+            for(var line:lines){g.drawString(font,line,x,y,0xffe2e6ed,false);y+=10;}
+            return y+10;
+        }
+        private String hint(){
+            String value=GUIDE.get(goal.id());if(value!=null)return value;
+            return switch(goal.kind()){
+                case "craft"->"Use the Recipes tab to see the crafting pattern. You must craft the item yourself; finding it in a chest does not count.";
+                case "mine"->"Break the specified block yourself during the match. The drop is not the objective.";
+                case "kill"->"Find and kill the named mob yourself. Player-attributed projectile kills also count.";
+                case "advancement"->goal.description();
+                case "dimension"->goal.target().equals("nether")?"Build and light a Nether portal, then travel through it.":"Locate a stronghold, fill its End portal frames with Eyes of Ender, and enter.";
+                default->goal.description();
+            };
+        }
+        @Override public void render(GuiGraphics g,int mx,int my,float partial){
+            g.fill(0,0,width,height,0xff15191f);int l=left(),w=panel(),top=56;
+            g.renderItem(icon(goal),l,6);
+            g.drawString(font,font.plainSubstrByWidth(goal.title(),Math.max(10,w-72)),l+22,10,0xffffffff,true);
+            prev.visible=next.visible=recipePage&&!recipes.isEmpty();prev.active=next.active=recipes.size()>1;
+            ItemStack hover=ItemStack.EMPTY;
+            if(!recipePage){
+                int y=top-scroll;g.enableScissor(l,top,l+w,bottom());
+                y=paragraph(g,"Objective",category(goal.kind())+" | "+List.of("Easy","Medium","Hard").get(goal.difficulty())+" | Target: "+goal.amount(),l,y,w);
+                y=paragraph(g,"Completion requirement",goal.description(),l,y,w);
+                y=paragraph(g,goal.kind().equals("biome")?"What to look for":"How to complete it",hint(),l,y,w);
+                if(goal.kind().equals("hold")||goal.kind().equals("craft"))y=paragraph(g,"Exact item ID",ResourceLocation.withDefaultNamespace(goal.target()).toString(),l,y,w);
+                if(goal.kind().equals("biome"))y=paragraph(g,"Check your location","The F3 debug screen shows your current biome. Enter the exact named biome; nearby lookalikes do not count.",l,y,w);
+                g.disableScissor();scroll=Math.min(scroll,Math.max(0,y+scroll-bottom()));
+            }else if(!recipes.isEmpty()){
+                var holder=recipes.get(recipeIndex);var r=holder.value();var ingredients=r.getIngredients();var mc=Minecraft.getInstance();
+                int cols=r instanceof ShapedRecipe shape?shape.getWidth():Math.min(3,Math.max(1,ingredients.size()));
+                int rows=r instanceof ShapedRecipe shape?shape.getHeight():(ingredients.size()+cols-1)/cols;
+                int side=Math.max(10,Math.min(22,Math.min((w-64)/Math.max(1,cols),(bottom()-top-24)/Math.max(1,rows))));
+                String type=BuiltInRegistries.RECIPE_TYPE.getKey(r.getType()).getPath().replace('_',' ');
+                g.drawString(font,"Recipe "+(recipeIndex+1)+"/"+recipes.size()+" | "+type+(r instanceof ShapedRecipe?" (shaped)":r.getType()==RecipeType.CRAFTING?" (shapeless)":""),l,top,0xff8ac3ff,false);
+                int y=top+15, gx=l+4;
+                for(int i=0;i<cols*rows;i++){
+                    int x=gx+i%cols*side,yy=y+i/cols*side;g.fill(x,yy,x+side-1,yy+side-1,0xff343d47);
+                    if(i>=ingredients.size())continue;ItemStack[] alternatives=ingredients.get(i).getItems();
+                    if(alternatives.length==0)continue;
+                    ItemStack stack=alternatives[(int)((System.currentTimeMillis()/1200)%alternatives.length)];
+                    smallItem(g,stack,x+1,yy+1,Math.min(16,side-2));
+                    if(mx>=x&&mx<x+side&&my>=yy&&my<yy+side)hover=stack;
+                }
+                int outX=gx+cols*side+20,outY=y+Math.max(0,(rows*side-20)/2);
+                g.drawString(font,">",outX-13,outY+5,0xffdddddd,true);g.fill(outX,outY,outX+22,outY+22,0xff343d47);
+                ItemStack result=r.getResultItem(mc.level.registryAccess());
+                g.renderItem(result,outX+3,outY+3);g.renderItemDecorations(font,result,outX+3,outY+3);
+                if(mx>=outX&&mx<outX+22&&my>=outY&&my<outY+22)hover=result;
+                int note=y+rows*side+4;if(note+10<bottom())g.drawString(font,"Hover ingredients for names; alternatives rotate.",l,note,0xffaab7c7,false);
+            }
+            super.render(g,mx,my,partial);
+            if(!hover.isEmpty())g.renderTooltip(font,hover,mx,my);
+        }
     }
     private static final class SetupScreen extends FlatScreen {
         private final Screen parent;
@@ -280,7 +404,7 @@ public final class ClientUI {
         }
         @Override public boolean isPauseScreen(){return false;}
         @Override public void onClose(){Minecraft.getInstance().setScreen(parent);}
-        @Override public boolean mouseClicked(double x,double y,int button){var v=BoardPacket.clientView;if(v!=null&&button==0){int i=at(v,x,y);if(i>=0){selected=i;return true;}}return super.mouseClicked(x,y,button);}
+        @Override public boolean mouseClicked(double x,double y,int button){var v=BoardPacket.clientView;if(v!=null&&button==0){int i=at(v,x,y);if(i>=0){selected=i;Minecraft.getInstance().setScreen(new GuideScreen(this,v.goals().get(i)));return true;}}return super.mouseClicked(x,y,button);}
         @Override public void render(GuiGraphics g,int mx,int my,float partial){
             g.fill(0,0,width,height,0xff101318);var v=BoardPacket.clientView;
             if(v==null){g.drawCenteredString(font,"No active board — use All objectives to edit the preset",width/2,height/2,0xffffffff);super.render(g,mx,my,partial);return;}

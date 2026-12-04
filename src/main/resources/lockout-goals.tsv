@@ -167,11 +167,11 @@ hold	enchanted_golden_apple	1	2	enchanted_golden_apple	Obtain Enchanted Golden A
 hold	heavy_core	1	2	heavy_core	Obtain Heavy Core	Have at least one heavy core in your inventory.
 hold	breeze_rod	1	2	breeze_rod	Obtain Breeze Rod	Have at least one breeze rod in your inventory.
 hold	wind_charge	1	2	wind_charge	Obtain Wind Charge	Have at least one wind charge in your inventory.
-hold	music_disc_pigstep	1	2	music_disc_pigstep	Obtain Music Disc Pigstep	Have at least one music disc pigstep in your inventory.
-hold	music_disc_otherside	1	2	music_disc_otherside	Obtain Music Disc Otherside	Have at least one music disc otherside in your inventory.
-hold	music_disc_relic	1	2	music_disc_relic	Obtain Music Disc Relic	Have at least one music disc relic in your inventory.
-hold	music_disc_creator	1	2	music_disc_creator	Obtain Music Disc Creator	Have at least one music disc creator in your inventory.
-hold	music_disc_precipice	1	2	music_disc_precipice	Obtain Music Disc Precipice	Have at least one music disc precipice in your inventory.
+hold	music_disc_pigstep	1	2	music_disc_pigstep	Obtain Music Disc: "Pigstep"	Have the specific music disc "Pigstep" in your inventory. Other discs do not count.
+hold	music_disc_otherside	1	2	music_disc_otherside	Obtain Music Disc: "otherside"	Have the specific music disc "otherside" in your inventory. Other discs do not count.
+hold	music_disc_relic	1	2	music_disc_relic	Obtain Music Disc: "Relic"	Have the specific music disc "Relic" in your inventory. Other discs do not count.
+hold	music_disc_creator	1	2	music_disc_creator	Obtain Music Disc: "Creator"	Have the specific music disc "Creator" in your inventory. Other discs do not count.
+hold	music_disc_precipice	1	2	music_disc_precipice	Obtain Music Disc: "Precipice"	Have the specific music disc "Precipice" in your inventory. Other discs do not count.
 hold	sniffer_egg	1	2	sniffer_egg	Obtain Sniffer Egg	Have at least one sniffer egg in your inventory.
 hold	tide_armor_trim_smithing_template	1	2	tide_armor_trim_smithing_template	Obtain Tide Armor Trim Smithing Template	Have at least one tide armor trim smithing template in your inventory.
 hold	silence_armor_trim_smithing_template	1	2	silence_armor_trim_smithing_template	Obtain Silence Armor Trim Smithing Template	Have at least one silence armor trim smithing template in your inventory.

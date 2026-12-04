@@ -1,0 +1,221 @@
+# goal ID	Guide text
+hold:coal	Mine coal ore with a pickaxe.
+hold:charcoal	Smelt a log in a furnace.
+hold:copper_ingot	Smelt the corresponding raw metal.
+hold:iron_ingot	Smelt the corresponding raw metal.
+hold:gold_ingot	Smelt the corresponding raw metal.
+hold:raw_iron	Mine the corresponding ore with a suitable pickaxe.
+hold:raw_copper	Mine the corresponding ore with a suitable pickaxe.
+hold:raw_gold	Mine the corresponding ore with a suitable pickaxe.
+hold:wheat	Grow wheat on farmland.
+hold:wheat_seeds	Break grass or harvest mature wheat.
+hold:beetroot	Harvest crops from village farms or grow your own.
+hold:carrot	Harvest crops from village farms or grow your own.
+hold:potato	Harvest crops from village farms or grow your own.
+hold:apple	Break or decay oak or dark oak leaves.
+hold:bread	Craft from three wheat.
+hold:cooked_beef	Cook the corresponding raw meat or fish.
+hold:cooked_porkchop	Cook the corresponding raw meat or fish.
+hold:cooked_chicken	Cook the corresponding raw meat or fish.
+hold:cooked_cod	Cook the corresponding raw meat or fish.
+hold:egg	Wait for a chicken to lay an egg.
+hold:feather	Kill chickens.
+hold:leather	Kill cows or horses, or barter with piglins.
+hold:bone	Kill skeletons.
+hold:string	Kill spiders or break cobwebs with a sword.
+hold:rotten_flesh	Kill zombies.
+hold:spider_eye	Kill spiders or cave spiders.
+hold:gunpowder	Kill creepers before they explode.
+hold:ink_sac	Kill squid.
+hold:sugar	Craft using sugar cane.
+hold:paper	Craft using sugar cane.
+hold:book	Craft paper with leather.
+hold:clay_ball	Break clay in rivers or lush caves.
+hold:brick	Smelt clay balls.
+hold:glass	Smelt sand.
+hold:flint	Break gravel until flint drops.
+hold:gravel	Dig gravel near water, underground or in the Nether.
+hold:sand	Dig sand at beaches or deserts.
+hold:red_sand	Dig red sand in badlands.
+hold:oak_sapling	Break or decay leaves of the matching tree.
+hold:birch_sapling	Break or decay leaves of the matching tree.
+hold:spruce_sapling	Break or decay leaves of the matching tree.
+hold:cherry_sapling	Break or decay leaves of the matching tree.
+hold:dark_oak_sapling	Break or decay leaves of the matching tree.
+hold:jungle_sapling	Break or decay leaves of the matching tree.
+hold:acacia_sapling	Break or decay leaves of the matching tree.
+hold:dandelion	Gather flowers in grassy biomes.
+hold:poppy	Gather flowers in grassy biomes.
+hold:brown_mushroom	Look in dark forests, mushroom fields, caves or the Nether.
+hold:red_mushroom	Look in dark forests, mushroom fields, caves or the Nether.
+hold:cactus	Find cactus in deserts or badlands.
+hold:sugar_cane	Look along water edges.
+hold:kelp	Harvest tall underwater kelp in oceans.
+hold:seagrass	Use shears on underwater seagrass.
+hold:pumpkin	Find pumpkins in grassy biomes or villages.
+hold:melon_slice	Break melon blocks in jungles.
+hold:sweet_berries	Harvest berry bushes in taiga.
+hold:honeycomb	Shear a full bee nest or hive; smoke from a campfire helps prevent angry bees.
+hold:white_wool	Shear sheep of the corresponding color, or dye wool.
+hold:black_wool	Shear sheep of the corresponding color, or dye wool.
+hold:red_wool	Shear sheep of the corresponding color, or dye wool.
+hold:orange_dye	Craft from suitable flowers or combine dyes.
+hold:yellow_dye	Craft from suitable flowers or combine dyes.
+hold:pink_dye	Craft from suitable flowers or combine dyes.
+hold:green_dye	Smelt cactus.
+hold:blue_dye	Craft from lapis lazuli or cornflowers.
+hold:gray_dye	Combine the appropriate dyes in a crafting grid.
+hold:light_gray_dye	Combine the appropriate dyes in a crafting grid.
+hold:cyan_dye	Combine the appropriate dyes in a crafting grid.
+hold:purple_dye	Combine the appropriate dyes in a crafting grid.
+hold:brown_dye	Craft from cocoa beans.
+hold:black_dye	Craft from ink sacs or wither roses.
+hold:white_dye	Craft from bone meal or lily of the valley.
+hold:cobblestone	Mine stone without Silk Touch.
+hold:andesite	Mine natural underground patches.
+hold:granite	Mine natural underground patches.
+hold:diorite	Mine natural underground patches.
+hold:tuff	Mine natural underground patches.
+hold:calcite	Mine the white layer of amethyst geodes or stony peaks.
+hold:moss_block	Find lush caves or buy from wandering traders.
+hold:pointed_dripstone	Look in dripstone caves.
+hold:dripstone_block	Look in dripstone caves.
+hold:snowball	Dig snow with a shovel.
+hold:ice	Use Silk Touch on the matching ice; packed and blue ice can also be crafted.
+hold:packed_ice	Use Silk Touch on the matching ice; packed and blue ice can also be crafted.
+hold:blue_ice	Use Silk Touch on the matching ice; packed and blue ice can also be crafted.
+hold:vine	Shear vines in jungles or swamps.
+hold:lily_pad	Gather floating lily pads in swamps.
+hold:bamboo	Find bamboo in jungles.
+hold:mud	Dig mud in mangrove swamps or use a water bottle on dirt.
+hold:dead_bush	Shear dead bushes in deserts or badlands.
+hold:redstone	Mine redstone ore deep underground with iron or better pickaxe.
+hold:lapis_lazuli	Mine lapis ore underground with stone or better pickaxe.
+hold:diamond	Mine diamond ore deep underground with iron or better pickaxe.
+hold:emerald	Trade with villagers or mine emerald ore in mountain biomes.
+hold:amethyst_shard	Break fully grown amethyst clusters in geodes with a suitable pickaxe.
+hold:glow_ink_sac	Kill glow squid in dark underwater caves.
+hold:nautilus_shell	Fish, trade with wandering traders or kill drowned holding a shell.
+hold:slime_ball	Kill small slimes in slime chunks or swamps.
+hold:ender_pearl	Kill endermen, trade with clerics or barter with piglins.
+hold:obsidian	Mine with a diamond or netherite pickaxe.
+hold:crying_obsidian	Loot ruined portals or bastions, or barter with piglins.
+hold:quartz	Mine Nether quartz ore.
+hold:glowstone_dust	Break glowstone in the Nether.
+hold:magma_cream	Kill magma cubes or craft slimeball with blaze powder.
+hold:blaze_rod	Kill blazes in Nether fortresses.
+hold:ghast_tear	Kill ghasts in the Nether.
+hold:phantom_membrane	Kill phantoms after several sleepless nights.
+hold:rabbit_foot	Kill rabbits; the drop is uncommon.
+hold:turtle_scute	Breed turtles and wait for a baby turtle to mature.
+hold:armadillo_scute	Brush an armadillo or collect its shed scutes.
+hold:prismarine_shard	Kill guardians at ocean monuments; crystals also drop from sea lanterns.
+hold:prismarine_crystals	Kill guardians at ocean monuments; crystals also drop from sea lanterns.
+hold:honey_bottle	Use an empty glass bottle on a full bee nest or hive.
+hold:pufferfish	Fish or kill the corresponding fish. A bucket of fish does not count.
+hold:tropical_fish	Fish or kill the corresponding fish. A bucket of fish does not count.
+hold:fermented_spider_eye	Craft with spider eye, sugar and brown mushroom.
+hold:golden_apple	Craft the corresponding fruit or vegetable with gold.
+hold:golden_carrot	Craft the corresponding fruit or vegetable with gold.
+hold:suspicious_stew	Craft a bowl with both mushroom types and a flower.
+hold:cookie	Use the crafting recipe shown on the Recipes page.
+hold:cake	Use the crafting recipe shown on the Recipes page.
+hold:pumpkin_pie	Use the crafting recipe shown on the Recipes page.
+hold:rabbit_stew	Use the crafting recipe shown on the Recipes page.
+hold:beetroot_soup	Use the crafting recipe shown on the Recipes page.
+hold:mushroom_stew	Use the crafting recipe shown on the Recipes page.
+hold:turtle_egg	Breed turtles with seagrass on their home beach and collect an egg using Silk Touch.
+hold:sea_pickle	Harvest sea pickles in warm ocean coral reefs.
+hold:sponge	Find sponge rooms in ocean monuments or kill elder guardians; dry wet sponge in a furnace.
+hold:wet_sponge	Find sponge rooms in ocean monuments or kill elder guardians; dry wet sponge in a furnace.
+hold:rooted_dirt	Dig below azalea trees above lush caves.
+hold:azalea	Find shrubs in lush caves or grow them with bone meal on moss.
+hold:flowering_azalea	Find shrubs in lush caves or grow them with bone meal on moss.
+hold:spore_blossom	Harvest pink flowers from lush cave ceilings.
+hold:glow_berries	Harvest cave vines in lush caves.
+hold:mangrove_propagule	Harvest hanging propagules from mangrove leaves.
+hold:cocoa_beans	Break cocoa pods on jungle logs.
+hold:crimson_fungus	Gather plants in crimson forests in the Nether.
+hold:crimson_roots	Gather plants in crimson forests in the Nether.
+hold:warped_fungus	Gather plants in warped forests in the Nether.
+hold:warped_roots	Gather plants in warped forests in the Nether.
+hold:twisting_vines	Gather plants in warped forests in the Nether.
+hold:shroomlight	Harvest glowing blocks in huge Nether fungi.
+hold:soul_sand	Dig in soul sand valleys.
+hold:soul_soil	Dig in soul sand valleys.
+hold:blackstone	Mine Nether deposits, especially basalt deltas.
+hold:basalt	Mine Nether deposits, especially basalt deltas.
+hold:nether_wart	Harvest Nether wart in fortresses or bastions.
+hold:weeping_vines	Harvest hanging red vines in crimson forests.
+hold:end_stone	Mine the ground in the End.
+hold:ancient_debris	Mine deep in the Nether, often near Y=15, with diamond or better pickaxe.
+hold:netherite_scrap	Smelt ancient debris.
+hold:netherite_ingot	Craft four netherite scraps and four gold ingots.
+hold:echo_shard	Loot ancient city chests.
+hold:recovery_compass	Craft a compass surrounded by eight echo shards.
+hold:heart_of_the_sea	Find buried treasure using maps from shipwrecks or ocean ruins.
+hold:trident	Kill a drowned holding a trident; the drop is uncommon.
+hold:totem_of_undying	Kill an evoker in a woodland mansion or raid.
+hold:wither_skeleton_skull	Kill wither skeletons in a Nether fortress; Looting helps.
+hold:dragon_breath	Use a glass bottle on the Ender Dragon's purple breath cloud.
+hold:shulker_shell	Kill shulkers in End cities.
+hold:chorus_fruit	Break chorus plants on outer End islands.
+hold:popped_chorus_fruit	Smelt chorus fruit.
+hold:elytra	Find an End ship near an End city and take the elytra from its item frame.
+hold:nether_star	Defeat the Wither.
+hold:enchanted_golden_apple	Loot rare structure chests or ominous vaults. Ordinary golden apples do not count.
+hold:heavy_core	Open ominous vaults in trial chambers with ominous trial keys.
+hold:breeze_rod	Kill breezes in trial chambers.
+hold:wind_charge	Craft wind charges from a breeze rod.
+hold:music_disc_pigstep	Loot bastion remnant chests in the Nether. The track must be Pigstep, not Relic.
+hold:music_disc_relic	Brush suspicious gravel in Trail Ruins, commonly in taiga and jungle regions. The track must be Relic, not Pigstep.
+hold:music_disc_otherside	Loot dungeon, stronghold altar or ancient city chests.
+hold:music_disc_creator	Open ominous vaults in trial chambers. Creator (Music Box) is a different disc.
+hold:music_disc_precipice	Open regular trial chamber vaults with trial keys.
+hold:sniffer_egg	Brush suspicious sand in warm ocean ruins.
+hold:tide_armor_trim_smithing_template	Kill elder guardians at ocean monuments. Obtain the template itself, not trimmed armor.
+hold:silence_armor_trim_smithing_template	Loot ancient city chests. Obtain the template itself, not trimmed armor.
+hold:ward_armor_trim_smithing_template	Loot ancient city chests. Obtain the template itself, not trimmed armor.
+hold:rib_armor_trim_smithing_template	Loot Nether fortress chests. Obtain the template itself, not trimmed armor.
+hold:snout_armor_trim_smithing_template	Loot bastion remnant chests. Obtain the template itself, not trimmed armor.
+hold:spire_armor_trim_smithing_template	Loot End city chests. Obtain the template itself, not trimmed armor.
+hold:vex_armor_trim_smithing_template	Loot woodland mansion chests. Obtain the template itself, not trimmed armor.
+hold:coast_armor_trim_smithing_template	Loot shipwreck chests. Obtain the template itself, not trimmed armor.
+hold:dune_armor_trim_smithing_template	Loot desert pyramid chests. Obtain the template itself, not trimmed armor.
+hold:wild_armor_trim_smithing_template	Loot jungle temple chests. Obtain the template itself, not trimmed armor.
+hold:eye_armor_trim_smithing_template	Loot stronghold library or altar chests. Obtain the template itself, not trimmed armor.
+hold:bolt_armor_trim_smithing_template	Loot trial chamber reward chests or open regular vaults. Obtain the template itself, not trimmed armor.
+hold:flow_armor_trim_smithing_template	Open ominous trial chamber vaults with ominous trial keys. Obtain the template itself, not trimmed armor.
+biome:plains	Open green grasslands with few trees, flowers, farm animals and sometimes villages.
+biome:forest	Temperate woodland of oak and birch trees, with grass and occasional flowers.
+biome:birch_forest	Woodland dominated by pale, white-barked birch trees.
+biome:river	Long water channels cutting through the landscape; cross into the actual river biome.
+biome:beach	Low sandy shoreline between land and ocean.
+biome:meadow	Flower-covered grassy mountain slopes with occasional solitary trees.
+biome:ocean	Broad open saltwater, usually with seagrass and kelp; ocean variants are distinct biomes.
+biome:desert	Hot dry sand dunes, cacti, dead bushes and sandstone; no rain.
+biome:savanna	Dry yellow-green grassland with distinctive flat-topped acacia trees.
+biome:swamp	Shallow dark water, lily pads, oak trees with vines and blue orchids.
+biome:mangrove_swamp	Dense mangrove trees, tangled roots, muddy ground and shallow water.
+biome:jungle	Lush dense vegetation with very tall jungle trees, vines and cocoa pods.
+biome:bamboo_jungle	Jungle covered in dense stands of tall bamboo; pandas may spawn.
+biome:dark_forest	Dark oak trees form a dense canopy; giant mushrooms are common.
+biome:cherry_grove	Pink cherry trees and pink petals on grassy mountain slopes.
+biome:badlands	Orange, red and yellow terracotta cliffs with red sand and sparse vegetation.
+biome:snowy_plains	Flat or rolling snowy ground, sparse trees and ice; villages may appear.
+biome:ice_spikes	Snowy plains with large sharp towers of packed ice.
+biome:taiga	Cool spruce woodland with ferns, sweet berry bushes and wolves.
+biome:old_growth_pine_taiga	Very tall pine-like spruce trees with thin crowns and patches of podzol and mossy cobblestone.
+biome:mushroom_fields	Rare ocean islands with purple-brown mycelium and giant mushrooms.
+biome:lush_caves	Underground moss, azaleas, glow berries, clay pools and spore blossoms. Azalea trees can mark caves from above.
+biome:dripstone_caves	Underground caverns full of pointed stalactites and stalagmites.
+biome:nether_wastes	Classic red netherrack terrain with lava, quartz, piglins and zombified piglins.
+biome:crimson_forest	Red fungi trees, crimson nylium and hanging red vines in the Nether.
+biome:warped_forest	Blue-green fungi trees, warped nylium and twisting vines in the Nether.
+biome:soul_sand_valley	Open valleys of soul sand and soul soil with blue fire, fossils and basalt pillars.
+biome:basalt_deltas	Jagged black basalt and blackstone with ash particles and lava pockets.
+biome:deep_dark	Deep underground caves carpeted with dark sculk; beware shriekers and Wardens.
+biome:frozen_peaks	High mountain summits covered in snow, packed ice and exposed stone.
+biome:jagged_peaks	Steep sharp snowy stone mountains, often above other mountain biomes.
+biome:end_highlands	Elevated central regions of outer End islands, with chorus plants and sometimes End cities.
+biome:end_midlands	Lower terraces surrounding the highlands of outer End islands.

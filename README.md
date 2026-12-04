@@ -1,3 +1,7 @@
+# Lockout Reborn v0.2.4
+
+Click a task in inventory, pause menu, or full board to open its guide. Item objectives show the exact required item ID and acquisition hints; crafting/collection objectives can show matching recipes from the current server recipe manager, including rotating ingredient alternatives. All 33 biome guides include terrain descriptions and an optional Minecraft Wiki photo link (no bundled third-party images). Music disc titles now name the exact track and item icons derive from required item IDs. No objective IDs or win rules changed.
+
 # Lockout Reborn v0.2.3
 
 Mining is now driven by confirmed player block breaks, and generic overworld ore goals accept their deepslate variants. Hunting uses player-attributed living-entity deaths. All matches begin with a three-second countdown and stopwatch starts at GO. Optional Fresh start (off by default, requires confirmation) erases participant inventory and XP, restores health/hunger, teleports everyone to a safe randomly chosen Overworld surface location 2–10k blocks from world spawn and sets individual respawn points. Existing advancements are preserved and previously completed advancement goals remain excluded. Advancement descriptions now explain how to earn them.
